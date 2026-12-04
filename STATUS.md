@@ -66,3 +66,4 @@ None.
 - 2026-11-16 Automatic weekly update. Brent weekly through 2026-11-06 (\$100.41).
 - 2026-11-20 Automatic weekly update. Baltic 2026-11-20: WS 315.63, $1,079,794 a day. Brent weekly through 2026-11-13 (\$92.78).
 - 2026-11-23 Automatic weekly update. Brent weekly through 2026-11-13 (\$92.78).
+- 2026-12-04 Automatic weekly update. Baltic 2026-12-04: WS 987.81, $1,048,523 a day. Brent weekly through 2026-11-27 (\$95.43).
