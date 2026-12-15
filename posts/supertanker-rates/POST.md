@@ -44,7 +44,9 @@ Which is why today I have uncovered this data for you. Below, you will see what 
 
 The chart below is a free interactive visualization of weekly VLCC time charter rates on the Middle East to China route, from March 2019 to today, built from the Baltic Exchange and Fearnleys weekly tanker reports. Hover over any week to read the rate, and tick the box to add the price of Brent crude, physical cargoes against the futures screen. We update it every Friday when the new rate is published.
 
-<iframe src="https://data4thepeople.github.io/VLCC/dist/index.html" width="100%" height="780" style="border:0" title="VLCC time charter rates, by the day"></iframe>
+#### VLCC time charter rates, by the day
+
+<iframe src="https://data4thepeople.github.io/VLCC/dist/index.html" width="100%" height="640" style="border:0" title="VLCC time charter rates, by the day"></iframe>
 
 ::: spacer 40px
 
@@ -58,8 +60,10 @@ How did this happen? A confluence of factors, stacked on a market that was alrea
 
 We attempted to do that for you. The table adds it up three ways.
 
-![Table: what a barrel of oil really costs landed in China, mid-September 2026, in US dollars per barrel. Three columns: a Middle East barrel priced at the headline Baltic rate of $862,150 a day loading inside the strait, a Middle East barrel loading at Fujairah outside the strait, and a Gulf of Mexico barrel. Loading-port prices $115, $131 and $108, plus freight and war-risk cover. Landed in China: $149 to $166, $141 to $145, and $123 to $126. Round trips of about 40, 38 and 90 days.](images/02-landed-cost-table.png)
-*Prices dated September 11 to 14, 2026. Lines marked with an asterisk are our estimates; no published rate exists for them.*
+#### What a barrel of oil really costs, landed in China
+
+![Table: what a barrel of oil really costs landed in China, mid-September 2026, in US dollars per barrel. Three columns: a Middle East barrel priced at the headline Baltic rate of $862,150 a day loading inside the strait, a Middle East barrel loading at Fujairah outside the strait, and a Gulf of Mexico barrel. Loading-port prices $115, $131 and $108, plus freight and war-risk cover. Landed in China: $149 to $166, $141 to $145, and $123 to $126. Round trips of about 40, 38 and 90 days.](images/v2/02-landed-cost-table.png)
+*Prices dated September 11 to 14, 2026. Lines marked with an asterisk are our estimates; no published rate exists for them. Sources: ICE Futures Abu Dhabi, Platts, ICE, Baltic Exchange, Bloomberg, Lloyd's List, Marsh, Breakwave, Howden Re.*
 
 **Column one is the headline rate.** The $862,150 a day is quoted for a supertanker loading inside the strait. Turn the day rate into a cost per barrel, add war-risk cover for the ship and for the cargo, and that barrel lands in China at $149 to $166. Almost no oil moves that way. The rate is real, because contracts and futures settle on it, but very few ships will make the trip.
 

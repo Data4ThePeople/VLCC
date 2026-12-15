@@ -34,7 +34,10 @@ fail() {
 # the pulled commits, stop rather than commit a file with conflict markers.
 REGEN=(data/brent_weekly.csv data/crude_spot_vs_futures_daily.csv
        data/fearnleys_vlcc_meg_feast_daily.csv data/fearnleys_vlcc_usg_asia_lumpsum_daily.csv
-       dist/index.html dist/v2/index.html dist/data.json research/TIEOUT.md)
+       dist/index.html dist/data.json research/TIEOUT.md
+       posts/supertanker-rates/images/v2/01-vlcc-earnings-weekly.png
+       posts/supertanker-rates/images/v2/01-vlcc-earnings-weekly.csv
+       posts/supertanker-rates/images/v2/01-vlcc-earnings-weekly.meta.json)
 git diff --quiet || echo "leftover changes from an earlier run: $(git diff --name-only | tr '\n' ' ')"
 git checkout -q -- $REGEN || fail "reset of generated files"
 git pull -q --rebase --autostash || fail "git pull"
@@ -66,6 +69,10 @@ else
   fail "Baltic row for last Friday not found; run update.py by hand with --ws and --tce.$fearn_note"
 fi
 
+# The still picture of the chart (fallback image) follows the data. A failure
+# here does not stop the update.
+"$PY" scripts/static_chart.py || echo "still picture not refreshed"
+
 if git diff --quiet -- data dist research; then
   echo "no changes"; exit 0
 fi
@@ -76,7 +83,7 @@ line="- $(date +%F) Automatic weekly update."
 line="$line Brent weekly through ${brent%%,*} (\\\$${brent##*,}).$fearn_note"
 echo "$line" >> STATUS.md
 
-git add STATUS.md data dist research
+git add STATUS.md data dist research posts/supertanker-rates/images/v2
 git commit -q -m "supertanker-rates: automatic weekly update $(date +%F)" || fail "git commit"
 git push -q || fail "git push"
 echo "pushed: $line"

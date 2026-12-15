@@ -3,184 +3,481 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Supertanker Time Charter Rates</title>
+<title>VLCC time charter rates, by the day</title>
 <meta name="description" content="Weekly VLCC time charter rates, Middle East to China, in US dollars per day since 2019, from the Baltic Exchange and Fearnleys.">
 <style>
-/* Plain white scheme, painted explicitly so the page holds inside the
-   Prismic frame whatever the viewer's OS theme. Neutrals lean slightly cool
-   toward the blue series. */
-:root {
-  --bg:    #ffffff;
-  --panel: #ffffff;
-  --ink:   #14181d;
-  --muted: #5b6470;
-  --grid:  #cfd4da;
-  --hair:  #e9ecef;
-  --baltic: #2a78d6;   /* validated categorical slot 1, the continuing series */
-  --fearn:  #eb6834;   /* slot 2, the earlier series; cool vs warm survives CVD */
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+/* ==== d4tp_chart.css (pasted from ~/.claude/d4tp-process; do not edit here) ==== */
+/* Data 4 The People chart theme for self-contained HTML vizzes (new site design).
+   Paste this block into the viz's <style> and use only these variables and classes.
+   Rules: CHARTS.md, "Interactive vizzes". Change this file, d4tp_chart_style.py
+   and CHARTS.md together.
+   Light only: the site has no dark mode. Values come from the site's
+   assets/design/_tokens.scss and _interactive.scss. */
+
+.d4-viz {
+	/* Site tokens */
+	--d4-bg: #ffffff;              /* --ds-color-bg */
+	--d4-bg-subtle: #f5f6f7;       /* --ds-color-bg-subtle */
+	--d4-text: #15181c;            /* --ds-color-text */
+	--d4-text-muted: #555d67;      /* --ds-color-text-muted */
+	--d4-grid: #dde1e5;            /* --ds-color-border */
+	--d4-border-strong: #8a929b;   /* --ds-color-border-strong: control outlines */
+	--d4-accent: #0b5cab;          /* --ds-color-accent */
+	--d4-accent-hover: #084a8b;    /* --ds-color-accent-hover */
+	--d4-accent-press: #06365f;    /* --ds-color-accent-press */
+	--d4-accent-subtle: #e9f1fa;   /* --ds-color-accent-subtle: selected control */
+	--d4-context: #8a939d;         /* comparison line, "all others" */
+	--d4-radius: 2px;              /* --ds-radius */
+
+	/* Series marks, fixed order (never cycled) */
+	--d4-s1: #0b5cab;
+	--d4-s2: #d4600f;
+	--d4-s3: #0f8a73;
+	--d4-s4: #6b4fc8;
+	--d4-s5: #9a7400;
+	--d4-s6: #c23b7d;
+	/* Same hues at 4.5:1 or more on white, for legend words and labels */
+	--d4-s1-text: #0b5cab;
+	--d4-s2-text: #b85000;
+	--d4-s3-text: #0b7a66;
+	--d4-s4-text: #6b4fc8;
+	--d4-s5-text: #876600;
+	--d4-s6-text: #c23b7d;
+
+	/* Type: the site's fonts, with system fallbacks (no font files, no CDN) */
+	--d4-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	--d4-font-headline: "Schibsted Grotesk", var(--d4-font-body);
+
+	/* Marks */
+	--d4-line: 2px;
+	--d4-grid-line: 1px;
+	--d4-bar-gap: 2px;
+
+	color-scheme: light;
+	background: var(--d4-bg);
+	color: var(--d4-text);
+	font-family: var(--d4-font-body);
+	font-size: 16px;
+	line-height: 1.5;
+	letter-spacing: normal;
+	font-variant-numeric: tabular-nums lining-nums;
+	-webkit-font-smoothing: antialiased;
+	container-type: inline-size;
 }
+
+/* ---- Text inside the plot ------------------------------------------------ */
+
+.d4-viz .d4-axis,
+.d4-viz .d4-note {
+	color: var(--d4-text-muted);
+	fill: var(--d4-text-muted);
+	font-size: 14px;
+}
+
+.d4-viz .d4-label {
+	font-size: 15px;
+	font-weight: 600;
+}
+
+/* Small capital labels: the chart title on the standalone page, a group of controls */
+.d4-viz .d4-kicker {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--d4-text-muted);
+}
+
+/* ---- Legend: colored words, no swatches ---------------------------------- */
+
+.d4-viz .d4-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 20px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 15px;
+	font-weight: 600;
+}
+.d4-viz .d4-legend small {
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--d4-text-muted);
+}
+
+/* ---- Controls ------------------------------------------------------------ */
+/* One row above the plot that wraps. Every target is at least 44px tall on
+   touch screens and 32px with a mouse. */
+
+.d4-viz .d4-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 20px;
+	font-size: 15px;
+}
+
+/* Turn a layer on or off: a native checkbox and its label */
+.d4-viz .d4-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 32px;
+	cursor: pointer;
+}
+.d4-viz .d4-check input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	accent-color: var(--d4-accent);
+	cursor: pointer;
+}
+@media (hover: hover) {
+	.d4-viz .d4-check:hover { color: var(--d4-accent-hover); }
+}
+
+/* Pick one of two to five views: radio inputs styled as a row of buttons.
+   <div class="d4-seg" role="radiogroup"><label><input type="radio" name="v">Label</label>...</div> */
+.d4-viz .d4-seg {
+	display: inline-flex;
+	flex-wrap: wrap;
+}
+.d4-viz .d4-seg label {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	padding: 0 12px;
+	border: 1px solid var(--d4-border-strong);
+	margin-left: -1px;
+	background: var(--d4-bg);
+	color: var(--d4-text);
+	cursor: pointer;
+	white-space: nowrap;
+}
+.d4-viz .d4-seg label:first-child { margin-left: 0; border-radius: var(--d4-radius) 0 0 var(--d4-radius); }
+.d4-viz .d4-seg label:last-child { border-radius: 0 var(--d4-radius) var(--d4-radius) 0; }
+.d4-viz .d4-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.d4-viz .d4-seg label:has(input:checked) {
+	z-index: 1;
+	border-color: var(--d4-accent);
+	background: var(--d4-accent-subtle);
+	color: var(--d4-accent);
+	font-weight: 600;
+}
+.d4-viz .d4-seg label:has(input:focus-visible) {
+	z-index: 2;
+	outline: 2px solid var(--d4-accent);
+	outline-offset: 2px;
+}
+@media (hover: hover) {
+	.d4-viz .d4-seg label:hover { z-index: 1; border-color: var(--d4-accent-hover); color: var(--d4-accent-hover); }
+}
+.d4-viz .d4-seg label:active { color: var(--d4-accent-press); }
+
+/* More than five choices: a native select (the site's menu button) */
+.d4-viz select.d4-menu {
+	min-height: 32px;
+	padding: 0 28px 0 10px;
+	border: 1px solid var(--d4-border-strong);
+	border-radius: var(--d4-radius);
+	background: var(--d4-bg);
+	color: var(--d4-text);
+	font: inherit;
+	cursor: pointer;
+}
+@media (hover: hover) {
+	.d4-viz select.d4-menu:hover {
+		border-color: var(--d4-accent-hover);
+		background-color: var(--d4-accent-subtle);
+		color: var(--d4-accent-hover);
+	}
+}
+
+/* An action ("Reset", "Show all"): a text button in the accent color */
+.d4-viz .d4-button {
+	min-height: 32px;
+	padding: 0 4px;
+	border: 0;
+	background: none;
+	color: var(--d4-accent);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+@media (hover: hover) {
+	.d4-viz .d4-button:hover { color: var(--d4-accent-hover); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+}
+
+@media (pointer: coarse) {
+	.d4-viz .d4-check,
+	.d4-viz .d4-seg label,
+	.d4-viz select.d4-menu,
+	.d4-viz .d4-button { min-height: 44px; }
+}
+
+/* ---- Hover readout ------------------------------------------------------- */
+
+.d4-viz .d4-tooltip {
+	position: absolute;
+	z-index: 5;
+	pointer-events: none;
+	min-width: 200px;
+	max-width: 300px;
+	background: var(--d4-bg);
+	color: var(--d4-text);
+	border: 1px solid var(--d4-border-strong);
+	border-radius: var(--d4-radius);
+	padding: 8px 10px;
+	font-size: 14px;
+	line-height: 1.4;
+	opacity: 0;
+}
+.d4-viz .d4-tooltip.on { opacity: 1; }
+.d4-viz .d4-tooltip b:first-child { display: block; margin-bottom: 4px; }
+.d4-viz .d4-tooltip .d4-note { font-size: 13px; margin-top: 4px; }
+
+/* ---- Footer line: always shown, inside the frame too --------------------- */
+
+.d4-viz .d4-footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 2px 16px;
+	margin: 0;
+	font-size: 13px;
+	color: var(--d4-text-muted);
+}
+.d4-viz .d4-footer b { font-weight: 600; }
+
+/* ---- Notes and disclaimers: clickable text with an arrow, never open text ----
+   <button class="d4-disclose" aria-expanded="false" aria-controls="notes">Notes and disclaimers</button>
+   <div class="d4-notes" id="notes" hidden>...</div>
+   The button sits in the footer line. On the viz's own page the notes open in
+   place below the chart. Inside the article frame they open as a panel over
+   the chart (html.embed), so the frame never grows or scrolls. */
+
+.d4-viz .d4-disclose {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--d4-accent);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+.d4-viz .d4-disclose::after {
+	content: "";
+	width: 14px;
+	height: 14px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.d4-viz .d4-disclose[aria-expanded="true"]::after { transform: rotate(180deg); }
+@media (hover: hover) {
+	.d4-viz .d4-disclose:hover { color: var(--d4-accent-hover); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+}
+.d4-viz .d4-disclose:active { color: var(--d4-accent-press); }
+@media (pointer: coarse) {
+	.d4-viz .d4-disclose { min-height: 44px; }
+}
+
+.d4-viz .d4-notes { font-size: 15px; color: var(--d4-text); }
+.d4-viz .d4-notes[hidden] { display: none; }
+.d4-viz .d4-notes p { max-width: 72ch; margin: 0 0 10px; }
+.d4-viz .d4-notes p:last-child { margin-bottom: 0; }
+
+html.embed .d4-viz { position: relative; }
+html.embed .d4-viz .d4-notes {
+	position: absolute;
+	z-index: 10;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: var(--d4-notes-bottom, 40px);   /* set by the viz to the footer's height */
+	overflow: auto;
+	padding: 12px 14px;
+	background: var(--d4-bg);
+	border: 1px solid var(--d4-border-strong);
+	border-radius: var(--d4-radius);
+}
+
+/* ---- Table, links ---------------------------------------------------------- */
+
+.d4-viz details > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	cursor: pointer;
+	list-style: none;
+	font-weight: 600;
+	color: var(--d4-accent);
+}
+.d4-viz details > summary::-webkit-details-marker { display: none; }
+.d4-viz details > summary::after {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.d4-viz details[open] > summary::after { transform: rotate(180deg); }
+@media (hover: hover) {
+	.d4-viz details > summary:hover { color: var(--d4-accent-hover); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+}
+
+.d4-viz table {
+	border-collapse: collapse;
+	width: 100%;
+	font-size: 14px;
+	font-variant-numeric: tabular-nums;
+}
+.d4-viz th,
+.d4-viz td {
+	padding: 4px 10px;
+	border-bottom: 1px solid var(--d4-grid);
+	text-align: right;
+	white-space: nowrap;
+}
+.d4-viz th:first-child,
+.d4-viz td:first-child { text-align: left; }
+.d4-viz th { position: sticky; top: 0; background: var(--d4-bg); font-weight: 700; }
+
+.d4-viz a {
+	color: var(--d4-accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
+}
+@media (hover: hover) {
+	.d4-viz a:hover { color: var(--d4-accent-hover); text-decoration-thickness: 2px; }
+}
+
+.d4-viz :focus-visible {
+	outline: 2px solid var(--d4-accent);
+	outline-offset: 2px;
+}
+
+/* ---- Narrow frames (container width, not the screen) ---------------------- */
+
+@container (max-width: 599px) {
+	.d4-viz :is(input, select, textarea) { font-size: 16px; } /* iPhone Safari does not zoom in */
+	.d4-viz .d4-axis, .d4-viz .d4-note { font-size: 13px; }
+	.d4-viz .d4-legend, .d4-viz .d4-controls { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.d4-viz .d4-tooltip { transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1); }
+}
+
+/* ==== this chart ==== */
 * { box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  margin: 0; background: var(--bg); color: var(--ink);
-  font-family: var(--sans); line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-}
-.wrap {
-  max-width: 1180px; margin: 0 auto; padding: 24px 24px 40px;
-  container-type: inline-size;
-  display: flex; flex-direction: column;
-}
-header.masthead { border-bottom: 1px solid var(--grid); padding-bottom: 12px; }
-.logo { height: 24px; width: auto; display: block; margin-bottom: 12px; }
-h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
-.standfirst { font-size: 15px; color: var(--muted); margin: 0; max-width: 72ch; }
-
-.bar {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-  gap: 6px 24px; margin: 12px 0 8px; font-size: 14px;
-}
-.legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; padding: 0; list-style: none; }
-.legend li { font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.legend .key { display: inline-block; width: 18px; height: 3px; border-radius: 2px; flex: 0 0 18px; }
-.legend .baltic .key { background: var(--baltic); }
-.legend .fearn .key  { background: var(--fearn); }
-.legend small { font-weight: 400; color: var(--muted); }
-.hint { color: var(--muted); font-size: 13px; margin: 0; }
-.toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--ink); cursor: pointer; }
-.toggle input { width: 15px; height: 15px; margin: 0; accent-color: var(--baltic); }
-.chart .brent-line { stroke: #3c4650; }
-.chart .fut-line { stroke: #9aa3ad; }
-.chart .panel-key { fill: var(--muted); font-size: 12px; }
-.tip .key.fut { background: #9aa3ad; }
-.chart .panel-title { fill: var(--ink); font-size: 12.5px; font-weight: 600; }
-.tip .key.brent { background: #b8c0c9; }
-
+html, body { margin: 0; background: #fff; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
+.legend .baltic { color: var(--d4-s1-text); }
+.legend .fearn { color: var(--d4-s2-text); }
 .chartbox { position: relative; }
-svg.chart { display: block; width: 100%; background: var(--panel); border: 1px solid var(--hair); border-radius: 3px; }
-svg.chart:focus-visible { outline: 2px solid var(--baltic); outline-offset: 2px; }
-.chart text { font-family: var(--sans); fill: var(--muted); font-size: 12px; }
-.chart .ytick { font-variant-numeric: tabular-nums; }
-.chart .axis-title { font-size: 12px; fill: var(--muted); }
-.chart .ann { fill: var(--ink); font-size: 12.5px; }
-.chart .endlab { fill: var(--ink); font-size: 13px; font-weight: 700; }
+svg.chart { display: block; width: 100%; overflow: visible; }
+svg.chart text { font-family: var(--d4-font-body); }
+.chart .ann { fill: var(--d4-text); font-size: 14px; }
+.chart .endlab { fill: var(--d4-s1-text); font-size: 15px; font-weight: 600; }
+.chart .panel-title { fill: var(--d4-text); font-size: 14px; font-weight: 600; }
+.chart .k-phys { fill: var(--d4-s3-text); font-size: 14px; font-weight: 600; }
+.chart .k-fut { fill: var(--d4-text-muted); font-size: 14px; font-weight: 600; }
+.d4-tooltip .row { display: flex; align-items: baseline; gap: 8px; margin: 1px 0; }
+.d4-tooltip .val { font-weight: 700; }
+.d4-tooltip .who { font-size: 13px; font-weight: 600; }
+.d4-tooltip .baltic { color: var(--d4-s1-text); }
+.d4-tooltip .fearn { color: var(--d4-s2-text); }
+.d4-tooltip .phys { color: var(--d4-s3-text); }
+.d4-tooltip .fut, .d4-tooltip .gap { color: var(--d4-text-muted); }
+.d4-footer { border-top: 1px solid var(--d4-grid); padding-top: 6px; }
 
-.tip {
-  position: absolute; pointer-events: none; z-index: 5;
-  min-width: 220px; max-width: 320px; padding: 10px 12px;
-  background: var(--ink); color: #fff;
-  border-radius: 6px; font-size: 13.5px; line-height: 1.4;
-  box-shadow: 0 6px 20px rgba(20,24,29,.25);
-  opacity: 0; transition: opacity .1s;
-}
-.tip.on { opacity: 1; }
-.tip .tdate { font-weight: 700; display: block; margin-bottom: 5px; }
-.tip .row { display: flex; align-items: baseline; gap: 8px; margin: 2px 0; }
-.tip .key { flex: 0 0 14px; height: 3px; border-radius: 2px; transform: translateY(-3px); }
-.tip .key.baltic { background: #7fb0e8; }
-.tip .key.fearn  { background: #f4a077; }
-.tip .val { font-weight: 700; font-variant-numeric: tabular-nums; }
-.tip .who { color: #b8c0c9; font-size: 12.5px; }
-.tip .note { color: #b8c0c9; font-size: 12px; margin-top: 5px; }
-@media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
+/* Standalone page only: title, caption, source, notes, table */
+.page-only { display: none; }
+html:not(.embed) .page-only { display: block; }
+.caption { margin: 2px 0 0; font-size: 14px; font-style: italic; color: var(--d4-text-muted); }
+.d4-footer .links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.tblwrap { max-height: 420px; overflow: auto; border: 1px solid var(--d4-grid); }
 
-.source { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; max-width: 90ch; }
-.source a { color: var(--ink); }
-.notes { font-size: 14px; color: var(--ink); max-width: 78ch; margin-top: 14px; }
-.notes p { margin: 0 0 10px; }
-
-details.tbl { margin-top: 16px; font-size: 13.5px; }
-details.tbl summary { cursor: pointer; color: var(--muted); }
-details.tbl summary:focus-visible { outline: 2px solid var(--baltic); }
-.tblwrap { overflow-x: auto; margin-top: 8px; max-height: 420px; overflow-y: auto; border: 1px solid var(--grid); }
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 4px 10px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-th { position: sticky; top: 0; background: var(--panel); font-weight: 700; }
-
-/* Inside the Prismic frame: fill the frame height, trim the chrome, never scroll. */
+/* Inside the article frame: fill the frame height, never scroll */
 html.embed, html.embed body { height: 100%; overflow: hidden; }
-html.embed .wrap { height: 100%; padding: 12px 14px 10px; }
-html.embed .logo { height: 18px; margin-bottom: 6px; }
-html.embed h1 { font-size: 20px; margin-bottom: 4px; }
-html.embed .standfirst { font-size: 13px; }
-html.embed .bar { margin: 8px 0 6px; font-size: 13px; }
+html.embed .wrap { height: 100%; max-width: none; padding: 8px 2px 4px; gap: 6px; }
 html.embed .chartbox { flex: 1 1 auto; min-height: 0; }
 html.embed svg.chart { height: 100%; }
-html.embed .notes, html.embed details.tbl, html.embed .hint { display: none; }
-html.embed .toggle { font-size: 12.5px; }
-html.embed .source { font-size: 11.5px; margin-top: 6px; line-height: 1.35; }
-
-@container (max-width: 640px) {
-  h1 { font-size: 20px; }
-  .standfirst { font-size: 13.5px; }
-  .hint { display: none; }
-  .legend { gap: 2px 14px; font-size: 13px; }
-  .legend small { display: block; margin-left: 26px; }
-  .legend li { flex-wrap: wrap; }
-}
-@container (max-width: 640px) {
-  html.embed .standfirst { display: none; }
-  html.embed .source { font-size: 10.5px; }
-}
-@media (max-width: 640px) {
-  .wrap { padding-left: 16px; padding-right: 16px; }
+@container (max-width: 599px) {
+  .wrap { padding: 16px; }
+  .legend small { display: block; }
 }
 </style>
 </head>
 <body>
-<div class="wrap" id="wrap">
-  <header class="masthead">
-    <a href="https://www.data4thepeople.com" aria-label="Data 4 The People"><img class="logo" alt="Data 4 The People" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8yIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODk0LjA2IDI5MS4wOCI+PGRlZnM+PHN0eWxlPi5jbHMtMXtmaWxsOiNmZmY7fTwvc3R5bGU+PC9kZWZzPjxnIGlkPSJMYXllcl8xIj48ZyBpZD0iZGFyayI+PHJlY3QgeD0iNzIwLjQ2IiB5PSIwIiB3aWR0aD0iMTE3My42IiBoZWlnaHQ9IjI5MS4wOCIvPjxwYXRoIGQ9Ik03MTYuNzYsOHYyNzUuMDhINy42MlY4aDcwOS4xNE03MjQuMzgsMEgwdjI5MS4wOGg3MjQuMzhWMGgwWiIvPjxnIGlkPSJ0aGVwZW9wbGUiPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTkxMS4zNiwzNS45NWMtNS43MSw2LjAyLTExLjUxLDExLjkyLTE3LjcyLDE3LjQ2LTYuNTgsNS44Ny0xNC4xNCw5Ljc0LTIyLjI2LDEyLjc3LS44OS4zMy0xLjgyLjc0LTIuNzUuNzctNC44OC4xMy05LjMsMi4xNS0xMy45NiwzLjIxLTMuMTMuNzItNi4yNCwxLjM0LTkuMDgsMS4yNy03LjE0LjEyLTEzLjY4LTEuNTEtMjAuMjgtMi41OC0yLjgzLS40Ni01LjYyLTEuMjYtOC4zNS0yLjE0LTguNTEtMi43MS0xNy4zLTQuMzEtMjUuOTMtNi41LTcuOS0yLjAxLTE1LjkxLTEuNTEtMjMuOC0uMzctNC4zOC42My04LjM3LDIuOTUtMTIuMDQsNS41NC0xLjMuOTItMi41MiwxLjk1LTMuNzksMi45MS0uNjIuNDctMS45Ni4xLTIuNTEtLjY4LS44NS0xLjE5LTEtMi43MS0uMzctMy41Ny4zNy0uNTEuNjQtMS4xMywxLjA5LTEuNTUsNy40My03LDE0LjQ1LTE0LjQ1LDIyLjUtMjAuNzgsMS40OS0xLjE4LDMuMDgtMi4yNyw0Ljc1LTMuMTcsNC40Ni0yLjQ0LDkuMDktNC41MywxMi45NS03Ljk5LDEuNC0xLjI2LDMuMzQtMS41OSw1LjQtMS4zNywzLjQ4LjM3LDcsLjU3LDEwLjUxLjUzLDYuMTctLjA3LDEyLjAxLjg1LDE3LjU1LDMuODIsMy4wNywxLjY1LDYuNDgsMi42OSw5Ljc1LDMuOTUsNi41NiwyLjUyLDEzLjEyLDUuMDQsMTkuMzcsOC4yNiw1LjIyLDIuNywxMC45MSwzLjUzLDE2LjYxLDQuMTgsNS41NC42MywxMC44My0uOCwxNS44MS0zLjA1LDYuOTgtMy4xNSwxMy43Ni02Ljc1LDIwLjE4LTEwLjk2LDEuMzItLjg2LDIuMzMtMi4xOSwzLjY0LTMuMDcuNzQtLjUsMS44LS42OSwyLjcyLS43MS4zOCwwLC45OS43NywxLjEsMS4yOS4yMiwxLjAxLS40NCwxLjg1LTEuMDksMi41M1pNODk5LjM1LDE4MS40OGMuOTQsNS4zMiwyLjQ3LDEwLjU3LDIuMDYsMTYuMS0uNTMsNy4wNi0xLjY1LDEzLjk4LTQuNTQsMjAuNDctNC45MiwxMS4wNS0xMi4wNSwyMC4xNi0yMi42MiwyNi41OC02LjA0LDMuNjctMTIuMDcsNy4yOS0xOC42Nyw5LjY5LTguNDQsMy4wNy0xNy4xOCw1LjAxLTI2LjI3LDQuODgtMi41Ni0uMDQtNS4xMi4wOC03LjE3LjEyLTQuOTktLjE3LTkuNDYtLjM0LTEzLjk0LS40Ny00Ljg3LS4xMy05LjQxLTEuNDgtMTMuODctMy4zOC03LjExLTMuMDQtMTMuNjMtNy4wNy0xOS41OC0xMS45MS00LjcxLTMuODMtOC43NS04LjQ3LTEyLjA5LTEzLjU0LTQuNDItNi43LTcuNDktMTMuOTctOS4yMS0yMS45NC0yLjE3LTEwLTEuNS0xOS42NywxLjM2LTI5LjMyLDMuMTMtMTAuNTIsOC40LTIwLjA0LDE0LjI0LTI5LjIyLDIuMDQtMy4yMSw0Ljc5LTUuOTksNy4zMy04Ljg1LDUuNTMtNi4yMiwxMS40Ni0xMi4wNywxNy45OC0xNy4yNSw4LjI2LTYuNTcsMTYuNTEtMTMuMTUsMjUuMzQtMTguOTUsMS42LTEuMDUsMy4yNy0yLjAzLDUuMDEtMi43OS44LS4zNSwxLjg2LS4xNiwyLjc5LS4xMS43Ni4wNCwxLjQsMS42NCwxLjA2LDIuMzEtLjg5LDEuNzYtMi4yNiwzLjEyLTMuODEsNC4yMy0yLjYxLDEuODUtNS4zMywzLjUzLTcuOTgsNS4zMi02Ljg5LDQuNjgtMTMuMzIsOS45My0xOS4yNSwxNS43OC0yLjk5LDIuOTUtNS40MSw2LjMxLTcuNDIsOS45Ny0xLjM4LDIuNTItMi43OCw1LjA0LTQuMDcsNy42MS0xLjI5LDIuNTctMi4zMyw1LjIyLTMuMDQsOC4wNS0xLjMxLDUuMjgtMi40MywxMC41OC0zLjQxLDE1LjkzLS43MSwzLjg0LS44LDcuNjUtLjQ0LDExLjQ2LjgsOC42NCwyLjcsMTcuMDIsNi41NiwyNC44OC43MSwxLjQzLDEuNDcsMi44NSwyLjAyLDQuMzUsMS4xMiwzLjA1LDIuNzQsNS43Niw1LjAyLDguMDkuNjcuNjgsMS4zNCwxLjM5LDEuODYsMi4xOSw0Ljg4LDcuNDgsMTIuMDksMTIuMjEsMTkuNjEsMTYuNTIsNSwyLjg3LDEwLjI0LDUuMjcsMTYsNi4yNywzLjc3LjY2LDcuMywyLjI1LDExLjE1LDIuNjgsNS4xNS41NywxMC4zLjI1LDE1LjI4LS43NCw2LjczLTEuMzQsMTIuNDMtNC45MiwxNy4wMi0xMC4xMS40Mi0uNDguODMtMSwxLjEtMS41NywyLjQ2LTUuMjIsNC42MS0xMC41NSw0LjgzLTE2LjQyLjEtMi41NS4wNy01LjEyLS4wMi03LjY3LS4xOC00Ljg2LTEuMzEtOS41MS0zLjU4LTEzLjgyLTEuNzktMy4zOC0zLjA0LTcuMDUtNS41Ni0xMC4wMy0uMjEtLjI0LS4zNy0uNTMtLjU0LS43OS0zLjQ2LTUuMjQtOC45OC04LjEyLTEzLjczLTExLjg0LTMuMjUtMi41NS03LjEtNC4yLTExLjIzLTUuMTktNC4xNC0xLTguMjYtMS4wNC0xMi4zNi0uMzUtMS44My4zMS0zLjYxLDEuMjUtNS4yOCwyLjE1LTEuNjcuODktMy4xNywyLjA5LTQuNzYsMy4xMy0uNTkuMzktMi0uNjEtMS45NC0xLjQ2LjA4LTEuMjYsMC0yLjY1LjUtMy43NCwxLjktNC4wOSw0LjU1LTcuNjIsOC0xMC42Myw0LjYyLTQuMDQsOS44Mi03LjExLDE1LjE2LTEwLjAxLDUuOTMtMy4yMSwxMi4xMS0zLjc4LDE4LjU4LTIuMDksMS4yNC4zMiwyLjUxLjUsMy43NC44NywxMi41OCwzLjc1LDIxLjg0LDExLjU3LDI4LjE0LDIzLjAzLDIuMDEsMy42NiwzLjksNy40MSw0LjYyLDExLjUyWk03NjguNjMsMjAxLjIzbC0uNTEtLjA2LjIuNTYuMzItLjVaIi8+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMTA0MC42LDIzOS45OWMtNS42NiwyLjk0LTExLjMxLDUuOTEtMTcuMDEsOC43Ni0xLjc3Ljg4LTMuMSwyLjE4LTQuNDUsMy41Ni0xLjYsMS42Ni00LjM2LDEuNjEtNS45Ni4wNy0uMjMtLjIyLS41LS40MS0uNjktLjY3LTMuMzItNC4zNS03LjY1LTcuNjctMTEuNy0xMS4yNy00Ljc4LTQuMjUtOS42MS04LjQ1LTE0LjQ2LTEyLjYzLTEuNjEtMS4zOC0yLjI3LTMuMS0xLjk3LTUuMTEuNzktNS4zOS0uMDktMTAuODEuNTItMTYuMjQuNTktNS4zNy4yLTEwLjg2LjE3LTE2LjMtLjAzLTUuNDQtLjE3LTEwLjg4LS4yMS0xNi4zMi0uMDQtNC44LDAtOS42LDAtMTQuNCwwLTEuOTktLjUyLTMuNzktMi4wMy01LjItNi4zMi01Ljg5LTEyLjYzLTExLjc5LTE5LjQ4LTE3LjA2LTEuNjUtMS4yNy0zLjYxLTEuMzItNS40Mi0uMjktMi43OCwxLjU3LTUuNTIsMy4yMS04LjIxLDQuOTItMS4xLjctMS44NCwxLjgxLTEuOTYsMy4xNS0uMTUsMS41OS0uMjIsMy4xOS0uMiw0Ljc5LjA2LDUuNDQuMjUsMTAuODcuMjUsMTYuMzEsMCwzLjgzLS4yLDcuNjYtLjMyLDExLjUtLjA2LDEuOTItLjE4LDMuODQtLjE3LDUuNzYuMDMsOS41OS4wOCwxOS4xOC4xNCwyOC43NywwLC45Ni4wOCwxLjkyLjE5LDIuODcuMTUsMS4zMi43NywyLjQ2LDEuNzMsMy4zNCwxLjE4LDEuMDcsMi40MywyLjA3LDMuNzMsMi45OSw1LjUxLDMuOSwxMCw4LjkyLDE0Ljk2LDEzLjQzLjYzLjU3LjUsMi4xNy0uMTYsMi42LTEuMDYuNjktMi4xLDEuNDQtMy4yMiwyLjAyLTIuMjcsMS4xOC00LjYyLDIuMjEtNi44OCwzLjQtMi41NCwxLjM0LTUuMTEsMi42Ny03LjUyLDQuMjItMi4zOCwxLjUzLTQuNTgsMy4zMi02LjgsNC45NS0uNDMtLjIxLS43OC0uMjktMS0uNS02LjI5LTUuOTEtMTIuNzItMTEuNjUtMTkuMzgtMTcuMTQtLjk4LS44MS0xLjc2LTEuOTYtMi44Ni0yLjU1LTQuMTItMi4yMS01LjY0LTUuMzQtNS4yMi0xMC4xNC41OC02LjY0LS4wNS0xMy4zNywxLTIwLjAxLjItMS4yNS0uMDEtMi41NS0uMDMtMy44My0uMjQtMTkuNTItLjQ5LTM5LjA0LS43MS01OC41Ni0uMDYtNS43Ni4xMi0xMS41My0uMDYtMTcuMjgtLjExLTMuMTktLjQtNi4zMS4yNS05LjUxLjUtMi40Ny40LTUuMDguMzktNy42My0uMDEtNy45OS0uMTEtMTUuOTktLjE3LTIzLjk4LS4wMS0yLjA1LS43OC0zLjgyLTIuMzItNS4wOC00LjQ1LTMuNjMtOC4zMy03Ljk1LTEzLjM2LTEwLjktMS40NC0uODQtMS4yNS0zLjE1LjE4LTQuMDIuNTUtLjMzLDEuMDUtLjczLDEuNjItMS4wMy41Ni0uMywxLjE4LS40OSwxLjc1LS43NywyLjg3LTEuNCw1LjctMi45LDguNjEtNC4yMiwzLjU3LTEuNjIsNi40Ni00LjA3LDkuMDgtNi45Mi45LS45OCwzLjQ1LS44OSw0LjUtLjA0LjI1LjIuNTkuMzEuNzguNTUsNC42Miw1Ljg0LDEwLjksOS44NCwxNi4zMywxNC43OCwxLjE4LDEuMDcsMi40NywyLjA1LDMuNTUsMy4yMS44Ny45MywxLjY1LDIuMTQsMS4zNiwzLjQ2LTEuMTMsNS4wNy0uNzEsMTAuMTQtLjU1LDE1LjI3LjI1LDcuOTguMTQsMTYtLjEzLDIzLjk4LS4yNiw3LjY4LjMsMTUuMzQuMTksMjMtLjAyLjk1LjIyLDEuOS4zNCwyLjg1LjA5LjcsMS41OSwxLjU3LDIuMjEsMS4yOC41Ny0uMjcsMS4yMS0uNDMsMS43NS0uNzQsOC4yNi00Ljg2LDE2Ljg1LTkuMTgsMjQuNzQtMTQuNjYuNzktLjU1LDEuNjMtMS4wMywyLjM0LTEuNjcsMy42OC0zLjMyLDUuNjctMy4wOSw4LjU4LjgzLjc1LDEuMDIsMS41NCwyLjA1LDIuNTEsMi44NSw3LjM5LDYuMTIsMTQuODMsMTIuMTksMjIuMjcsMTguMjQsMS40MywxLjE2LDIuOTMsMi4yNiw0LjksMi4yNy4wNiwzLjEyLjE0LDYuMjQuMTcsOS4zNi4wMiwyLjU2LS4wOSw1LjEyLS4wNiw3LjY4LjA2LDUuMTIuNSwxMC4yNi4xNiwxNS4zNi0uMzIsNC43OS42LDkuNTgtLjMyLDE0LjMzLDEuMTksNi42OSwwLDEzLjM5LS4wNiwyMC4wOC0uMDMsMi43OC45Niw0Ljk1LDMuMDQsNi43Miw0LjM3LDMuNzQsOC43NSw3LjQ5LDEzLjA4LDExLjI4LDIuODgsMi41Myw1LjcsNS4xMyw4LjUsNy43NCwxLjAzLjk2LjUyLDMuNDYtLjgxLDQuMTZaTTEwMTcuMTYsMTQzLjNjLS4wOCwwLS4xNiwwLS4yNCwwLDAtLjA4LDAtLjE1LDAtLjIybC4yNC4yM1oiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xMTQ4LjYzLDIxNi4wOWMtMi4xMiwxLjQyLTQuMTYsMi45OC02LjQxLDQuMTUtOS4wNyw0LjcyLTE3LjkyLDkuODItMjYuODQsMTQuODEtOS4yLDUuMTMtMTguNjYsOS43OS0yNy43NywxNS4wOC0uMjcuMTYtLjYuMjEtLjkuMzEtMS4zMi40My0yLjY3LjIyLTMuNjEtLjYzLTIuMzgtMi4xMi00LjU5LTQuNDItNi44Ny02LjY3LTguODktOC43NS0xOC43NC0xNi40Mi0yNy44OC0yNC45LTEuNC0xLjMtMi44NS0yLjU4LTQuMTMtMy45OS0xLjA5LTEuMjEtMS43LTIuNjktMS40NC00LjYyLDEuMjUtNC4xNi44Ny04LjYyLjc4LTEzLjExLS4yMS0xMC44Ny0uMjMtMjEuNzQtLjM1LTMyLjYxLS4wNS00LjE1LS4yMS04LjMtLjI1LTEyLjQ2LS4wMi0xLjcuNjYtMy4wMywyLjIyLTMuOTIsOC4yOS00Ljc5LDE2LjY0LTkuNDksMjQuODMtMTQuNDcsNS4xNy0zLjE1LDEwLjctNS43MiwxNi4xLTguNDksNC41Ni0yLjMzLDkuMTEtNC42NCwxMi45LTguMi42OC0uNjQsMS42NC0uOTgsMi40OS0xLjQuOTQtLjQ2LDEuODgtLjIyLDIuNzUuMjIuNTYuMjgsMS4xLjY2LDEuNTQsMS4xMSw2LjUyLDYuNiwxNCwxMi4xMiwyMC44MywxOC4zOCw0LDMuNjcsOC4yNyw3LjA1LDEyLjQsMTAuNTcuNDguNDEuODYuOTMsMS4zLDEuNC45NSwxLjAyLjgyLDMuNC0uMjgsNC4zOC0uNzEuNjMtMS4zNywxLjQyLTIuMjEsMS44MS0zLjIzLDEuNDgtNi4wNywzLjUzLTguODEsNS43NC0uNS40LS45Ny44Ny0xLjUyLDEuMTYtNy4xMSwzLjgxLTEzLjAyLDkuMjEtMTkuMSwxNC4zOS0zLjE1LDIuNjgtNi40NCw1LjE1LTEwLjA0LDcuMy00LjM4LDIuNjEtOC4zNSw1LjktMTIuNTEsOC44OC0yLjU5LDEuODUtNS4yNCwzLjYzLTcuODIsNS41LTEuMDkuNzktMS4yMywyLjMyLS40OSwzLjQyLDIuMTUsMy4yMSw0LjYzLDYuMTMsNy44MSw4LjM2LDMuOTUsMi43Niw3LjQ3LDUuOTYsMTAuNzYsOS40OCwzLjQ4LDMuNzQsNy4zLDcuMTYsMTEuMDEsMTAuNjcuOTIuODcsMi4wMSwxLjU4LDMuMDUsMi4zMSwxLjExLjc3LDIuMzguOTksMy42My40OSwxLjE4LS40NywyLjMtMS4xLDMuNDEtMS43Myw4LjYxLTQuODksMTcuMi05LjgyLDI1LjgzLTE0LjY5LDEuMS0uNjIsMi4zNC0xLDMuNTItMS40NS42OC0uMjYsMi4wOC4yNywyLjU3Ljg5LjQ4LjYyLjI0LDIuMDItLjQ5LDIuNTJaTTEwOTMuNDcsMTc5LjU3YzQuOTQtMy40OSw5LjgxLTcuMDgsMTQuNjktMTAuNjQuNzctLjU2LDEuNDYtMS4yMywyLjE3LTEuODcsMS4wNy0uOTcuOTgtMy4xNy0uMTUtNC4zLS4yMy0uMjItLjQxLS41LS42NS0uNy04LjA0LTYuNzYtMTUuODktMTMuNzMtMjMuNjktMjAuNzYtMi4xMi0xLjkxLTQuNTItMy41Mi02LjgzLTUuMjItMS4xMi0uODMtMy4zMi0uMjUtNC4xOCwxLjExLS41Ljc5LTEuMDksMS42Ni0xLjE4LDIuNTUtLjIyLDIuMjEtLjI2LDQuNDUtLjIzLDYuNjcuMDgsNi4zNy4yMywxMi43NC4zNCwxOS4xMS0uMDcsMC0uMTMsMC0uMiwwLC4xNSw3Ljk3LjMsMTUuOTMuNDYsMjMuOSwwLC4zMi4xMS42My4xNC45NS4wNy45LDEuMzcsMS42OCwyLjA2LDEuMiw1Ljc1LTMuOTksMTEuNTMtNy45NCwxNy4yNS0xMS45OVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xMzI0LjI5LDk4LjY5Yy0uMzMsMi4yLS4xNyw0LjQ3LS4zOSw2LjctLjE1LDEuNTgtLjQ2LDMuMTYtLjg3LDQuNjktMS45LDcuMTYtNC44OCwxMy45NC04Ljg2LDIwLjA5LTQuNTEsNi45OC05Ljk5LDEzLjM0LTE2LjQ5LDE4LjYtMy4yLDIuNTktNi44NCw0Ljc5LTEwLjU4LDYuNTQtOC4zNywzLjk0LTE2LjU2LDguMy0yNS4zMSwxMS40LTEuNS41My0yLjk2LDEuMjUtNC4zMSwyLjA4LTMuNjYsMi4yMy01Ljk3LDEuOTgtOS4yNi0xLjQ3LS42Ni0uNy0xLjM1LTEuMzktMi4xMi0xLjk1LTIuNjQtMS45MS01LjUzLTMuMjQtOC44Ny0zLjE1LTIuODcuMDgtNS43NC4yNi04LjYuNDYtLjk1LjA2LTIuNDQsMS41OS0yLjYxLDIuNTYtLjE3Ljk0LS4zOSwxLjg4LS40MSwyLjgyLS4wMywxLjkyLDAsMy44NC4xMiw1Ljc2LjYzLDkuMjYuMTgsMTguNTMuNDQsMjcuOC4yNCw4Ljk1LjM2LDE3LjkxLjUsMjYuODYuMDQsMi41NS4wNSw1LjEyLS4wOSw3LjY3LS4xMSwyLjAzLTEuMDcsMy43OS0yLjk3LDQuNi02LjUsMi43Ny0xMi4yNSw2Ljg4LTE4LjQ5LDEwLjExLTMuNjcsMS45LTcuMjIsNC4xLTkuNzksNy41My0uNjIuODMtMS42OCwxLjA0LTIuNi42NS0yLjA1LS44OC00LjA1LTEuODctNi4wNC0yLjg2LTMuNDQtMS43LTYuODItMy41MS0xMC4yOS01LjEyLTIuNjItMS4yMS01LjM2LTEuOTQtOC4zNi0xLjM3LTQuMi43OS03LjkzLDIuNDEtMTAuOTEsNS41My0xLjA5LDEuMTUtMi4wOSwyLjQtMy4xMywzLjYxLS41My42Mi0xLjEyLjY4LTEuNjcuMDctLjQyLS40Ni0uOTktMS4wMi0xLjAxLTEuNTUtLjAzLS45MS4xOS0xLjg4LjUzLTIuNzQuOTctMi40MywyLjc1LTQuMjksNC41Ny02LjEsMy44NS0zLjgzLDcuNzctNy42MSwxMS41Ny0xMS40OSw0LjY1LTQuNzYsMTAuNC03LjMxLDE2LjgyLTguNDYsMi4xOC0uNCw0LjQ2LS4yOSw2LjY4LS40NSwxLjEtLjA3LDIuNTctMS40OCwyLjYyLTIuNDYuMDQtLjYzLjA3LTEuMjcuMDgtMS45LjA5LTEyLjQ0LjIzLTI0Ljg5LjI2LTM3LjMzLjAyLTEwLjIzLS4wOC0yMC40Ny0uMTItMzAuNy0uMDYsMC0uMTMsMC0uMTksMC0uMTgtMjEuNzUtLjM2LTQzLjQ5LS41NS02NS4yNC0uMDItMS45Mi0uMTUtMy44NC0uMy01Ljc0LS4xLTEuMzEtLjY0LTIuNTgtMS42Ny0zLjM1LTMuNi0yLjcxLTYuNzItNS45LTkuNzgtOS4xOC0uNjQtLjY4LTEuNTEtMS4xOC0yLjM1LTEuNjItMS4xNi0uNjEtMi40LS45MS0zLjY1LS4yMi0zLjkxLDIuMTctNy43OSw0LjM5LTExLjczLDYuNDktMS4xNy42My0yLjUzLjQ1LTMuNjUtLjI2LS40Ny0uMy0uNzMtMS0uOTctMS41Ny0uMDgtLjE5LjE0LS42MS4zNC0uNzguNzQtLjYxLDEuNDYtMS4yNSwyLjI5LTEuNyw0Ljc5LTIuNTUsOS42Mi01LjA2LDE0LjQzLTcuNTcsNC4wNy0yLjEyLDE5LjU3LTExLjYyLDIyLjg0LTE0LjAyLDMuNjYtMi42OCwzLjYtMi42Miw2Ljc4LjUxLDIuMjcsMi4yNCw0LjczLDQuMjksNy4xLDYuNDIsMi44NSwyLjU2LDUuNjksNS4xNSw4LjU3LDcuNjgsMS41MiwxLjMzLDMuMzYsMS43Nyw1LjM2LDEuNTQuNjQtLjA3LDEuMjgtLjE1LDEuODktLjMxLDQuOTUtMS4yNiw5Ljk0LTIuNDIsMTQuODUtMy44Miw5LjgyLTIuODEsMTkuNTktNS44LDI5LjQxLTguNjIsMy4wOC0uODgsNi4wOC0xLjgzLDguODctMy41MSwzLjA2LTEuODUsNi41LTIuNTksMTAuMTEtMi40OCwyLjI0LjA3LDQuNDkuMTEsNi43MS0uMDUsMy4xOS0uMjMsNS42OS41NCw2LjkzLDMuODEuMjEuNTcuNzMsMS4wNiwxLjIsMS40OCwzLjYyLDMuMjQsNi40Myw3LjA4LDguNTUsMTEuNDMsNC43NSw1LjU1LDQuODgsMTAuNjUsNy4xNCwxNS42LjI2LjU3LjQ4LDEuMjMuNDgsMS44NC0uMDUsNS40MywxLjc2LDEwLjc0Ljk0LDE2LjIzWk0xMjk1LjI4LDEwMy41MmMtMS4zMS04Ljk4LTUuMDItMTcuMTMtOC43NC0yNS4yOC0uMTMtLjI5LS4zNS0uNTMtLjU1LS43OS0yLjE0LTIuNzktNC4yMi01LjYzLTYuNDQtOC4zNy0yLjAzLTIuNS00LjUyLTQuNTItNy4xNy02LjM0LTEuNC0uOTYtMi45NS0xLjE1LTQuNTgtLjkyLS45NS4xNC0xLjk1LjItMi44Mi41NS03LjQ0LDIuOTktMTUuNDEsNC4yMS0yMi45Niw2Ljg0LTMuOTEsMS4zNi03LjkyLDIuNTMtMTIuMDksMi45Ni0uNjIuMDYtMS4yMi4zNy0xLjgzLjU1LTEuMzIuMzktMi42OCwyLjE2LTIuNzcsMy42MS0uMDIuMzItLjA2LjY0LS4wNy45Ni0uMDcsNi4wOC0uNTksMTIuMTktLjA3LDE4LjIxLjU2LDYuNDEuMDYsMTIuOC41LDE4LjkxLjA0LDIuNS4wNiw0Ljc0LjE0LDYuOTkuMTYsNC44LS41MSw5LjYxLS4yOSwxNC4zNy4yMyw1LjE0LjA1LDEwLjIyLS4xNywxNS4zMy0uMDMuNjMuMTEsMS4yNy4xNiwxLjkxLjA2Ljc1LDEuNTcsMS43NiwyLjE1LDEuNDEsMS4zNy0uODMsMi43Ni0xLjYyLDQuMDgtMi41MiwzLjczLTIuNTYsNy43OC00LjI0LDEyLjE0LTUuNTQsOS43Ni0yLjkyLDE4LjkzLTIuMTEsMjcuNjUsMy4yMiwxLjA5LjY3LDIuMTQsMS40LDMuMjIsMi4wOS41NC4zNCwxLjEuNjMsMS42Ni45NS44MS40NiwyLjAxLjM2LDIuNy0uMTgsNi41Ni01LjA3LDEwLjYtMTEuODQsMTMuMjYtMTkuNTYsMy4yOS05LjU2LDQuMzUtMTkuMzIsMi45LTI5LjM1WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE0MjcuOTMsMjE2LjA5Yy0yLjEyLDEuNDItNC4xNiwyLjk4LTYuNDEsNC4xNS05LjA3LDQuNzItMTcuOTIsOS44Mi0yNi44NCwxNC44MS05LjIsNS4xMy0xOC42Niw5Ljc5LTI3Ljc3LDE1LjA4LS4yNy4xNi0uNi4yMS0uOS4zMS0xLjMyLjQzLTIuNjcuMjItMy42MS0uNjMtMi4zOC0yLjEyLTQuNTktNC40Mi02Ljg3LTYuNjctOC44OS04Ljc1LTE4Ljc0LTE2LjQyLTI3Ljg4LTI0LjktMS40LTEuMy0yLjg1LTIuNTgtNC4xMy0zLjk5LTEuMDktMS4yMS0xLjctMi42OS0xLjQ0LTQuNjIsMS4yNS00LjE2Ljg3LTguNjIuNzgtMTMuMTEtLjIxLTEwLjg3LS4yMy0yMS43NC0uMzUtMzIuNjEtLjA1LTQuMTUtLjIxLTguMy0uMjUtMTIuNDYtLjAyLTEuNy42Ni0zLjAzLDIuMjItMy45Miw4LjI5LTQuNzksMTYuNjQtOS40OSwyNC44My0xNC40Nyw1LjE3LTMuMTUsMTAuNy01LjcyLDE2LjEtOC40OSw0LjU2LTIuMzMsOS4xMS00LjY0LDEyLjktOC4yLjY4LS42NCwxLjY0LS45OCwyLjQ5LTEuNC45NC0uNDYsMS44OC0uMjIsMi43NS4yMi41Ni4yOCwxLjEuNjYsMS41NCwxLjExLDYuNTIsNi42LDE0LDEyLjEyLDIwLjgzLDE4LjM4LDQsMy42Nyw4LjI3LDcuMDUsMTIuNCwxMC41Ny40OC40MS44Ni45MywxLjMsMS40Ljk1LDEuMDIuODIsMy40LS4yOCw0LjM4LS43MS42My0xLjM3LDEuNDItMi4yMSwxLjgxLTMuMjMsMS40OC02LjA3LDMuNTMtOC44MSw1Ljc0LS41LjQtLjk3Ljg3LTEuNTIsMS4xNi03LjExLDMuODEtMTMuMDIsOS4yMS0xOS4xLDE0LjM5LTMuMTUsMi42OC02LjQ0LDUuMTUtMTAuMDQsNy4zLTQuMzgsMi42MS04LjM1LDUuOS0xMi41MSw4Ljg4LTIuNTksMS44NS01LjI0LDMuNjMtNy44Miw1LjUtMS4wOS43OS0xLjIzLDIuMzItLjQ5LDMuNDIsMi4xNSwzLjIxLDQuNjMsNi4xMyw3LjgxLDguMzYsMy45NSwyLjc2LDcuNDcsNS45NiwxMC43Niw5LjQ4LDMuNDgsMy43NCw3LjMsNy4xNiwxMS4wMSwxMC42Ny45Mi44NywyLjAxLDEuNTgsMy4wNSwyLjMxLDEuMTEuNzcsMi4zOC45OSwzLjYzLjQ5LDEuMTgtLjQ3LDIuMy0xLjEsMy40MS0xLjczLDguNjEtNC44OSwxNy4yLTkuODIsMjUuODMtMTQuNjksMS4xLS42MiwyLjM0LTEsMy41Mi0xLjQ1LjY4LS4yNiwyLjA4LjI3LDIuNTcuODkuNDguNjIuMjQsMi4wMi0uNDksMi41MlpNMTM3Mi43NiwxNzkuNTdjNC45NC0zLjQ5LDkuODEtNy4wOCwxNC42OS0xMC42NC43Ny0uNTYsMS40Ni0xLjIzLDIuMTctMS44NywxLjA3LS45Ny45OC0zLjE3LS4xNS00LjMtLjIzLS4yMi0uNDEtLjUtLjY1LS43LTguMDQtNi43Ni0xNS44OS0xMy43My0yMy42OS0yMC43Ni0yLjEyLTEuOTEtNC41Mi0zLjUyLTYuODMtNS4yMi0xLjEyLS44My0zLjMyLS4yNS00LjE4LDEuMTEtLjUuNzktMS4wOSwxLjY2LTEuMTgsMi41NS0uMjIsMi4yMS0uMjYsNC40NS0uMjMsNi42Ny4wOCw2LjM3LjIzLDEyLjc0LjM0LDE5LjExLS4wNywwLS4xMywwLS4yLDAsLjE1LDcuOTcuMywxNS45My40NiwyMy45LDAsLjMyLjExLjYzLjE0Ljk1LjA3LjksMS4zNywxLjY4LDIuMDYsMS4yLDUuNzUtMy45OSwxMS41My03Ljk0LDE3LjI1LTExLjk5WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE1NTAuMTYsMTkxLjQyYy0xLjA5LDcuMzItLjUzLDE0LjY3LS40OCwyMi4wMSwwLC4zMi0uMDIuNjQuMDIuOTYuNTEsNS4xMS0xLjk0LDguNTEtNi4xOSwxMC45NS0yLjQ5LDEuNDMtNC44NCwzLjEyLTcuMzksNC40NS0xMS42Miw2LjA1LTIyLjQ3LDEzLjQ2LTM0LjI5LDE5LjE0LTYuNjIsMy4xOC0xMy4xMSw2LjYyLTE5LjksOS40NS0xLjY1LjY5LTMuMTMuNjktNC40NC0uNDYtNC41Ni00LjAxLTkuMDgtOC4wNy0xMy41OS0xMi4xMy0xLjktMS43MS0zLjY0LTMuNi01LjY0LTUuMTgtNS41MS00LjM3LTEwLjE0LTkuNjktMTUuNDYtMTQuMjYtLjk3LS44My0xLjg2LTEuNzctMi43LTIuNzMtMS41My0xLjc0LTIuNDctMy43NS0yLjI3LTYuMTIuNTktNy4wMS0uNDctMTQuMDYuNDEtMjEuMDcuMTItLjk0LS4wMi0xLjktLjA0LTIuODZoLjA0Yy0uMDUtMi44Ny0uMzUtNS43Ni0uMTEtOC42MS40Mi01LjEyLjUtMTAuMi0uMjUtMTUuMjktLjE0LS45My0uMDYtMS45MS4wMi0yLjg1LjE3LTIsLjk0LTMuNzEsMi43MS00LjgxLDIuNDUtMS41MSw0Ljg1LTMuMTEsNy40LTQuNDQsMTEuOTEtNi4xOSwyMy4zNy0xMy4xOCwzNC45Ny0xOS44OSw1LjIzLTMuMDMsMTAuMzMtNi4zMSwxNS40Ni05LjUzLDMuMjQtMi4wMyw2LjQ4LTQuMDgsOS4wNC03LjAyLjc0LS44NSwyLjc5LS44MiwzLjUzLS4xLDQuODIsNC42Nyw5LjczLDkuMjYsMTQuNDQsMTQuMDQsNi45Niw3LjA3LDE0LjI5LDEzLjczLDIyLjA4LDE5Ljg4LDEuOTcsMS41NSwyLjY5LDMuNDUsMi42OCw1LjgxLS4wMiw1LjEyLS4wMywxMC4yMy0uMDUsMTUuMzQtLjAxLDMuNTItLjA0LDcuMDMtLjA0LDEwLjU1LDAsMS42LjI2LDMuMjMuMDMsNC43OVpNMTUxOC40MywyMjkuMDhjLS4wMy04LjY0LS4wOC0xNy4yOC0uMTItMjUuOTJoLS4xNWMuMDctOC42NC4wOS0xNy4yOC4yMi0yNS45MS4wNC0yLjQxLS43LTQuMzgtMi40OC01Ljk3LTkuNzctOC43NC0xOS41NC0xNy40OC0yOS4zMi0yNi4yLS40Ny0uNDItMS4wNC0uODctMS42My0uOTgtLjkxLS4xNy0yLjA3LS40Mi0yLjc3LS4wMi0zLjYsMi4wNi03LjEzLDQuMjYtMTAuNiw2LjU0LTEuMzkuOTItMi4xMiwyLjQ0LTIuMTEsNC4xMi4wNCw0LjguMjYsOS42LjI5LDE0LjQuMDQsOC42NC0uMDMsMTcuMjctLjAxLDI1LjkxLjAxLDMuODQuMTEsNy42Ny4yMSwxMS41MS4wNywyLjM0LjkxLDQuMjQsMi43OSw1LjgzLDUuMzgsNC41NCwxMC42OCw5LjE2LDE1LjkyLDEzLjg1LDQuNTIsNC4wNiw4LjkxLDguMjcsMTMuMzgsMTIuMzkuNy42NCwxLjQ5LDEuMjIsMi4zMiwxLjY3LjUzLjI5LDEuMzUuNTUsMS44MS4zNCwzLjc3LTEuNzMsNy41NS0zLjQ5LDEwLjczLTYuMjEuNjctLjU3LDEuMDQtMS42LDEuMjgtMi41LjI0LS45LjIxLTEuOS4yMS0yLjg1WiIvPjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTE2ODYuNzMsMjEzLjNjLjMyLTMuMjEuNDctNi4zNy0uMjYtOS41NS0uMjItLjkyLS4zMS0xLjkzLS4xNi0yLjg2LDEuMDMtNi4zNy4zNy0xMi43OC42MS0xOS4xNi0uMDQtMS45Mi0uMDktMy44NC0uMTEtNS43Ni0uMDItMy44NC4wMi03LjY4LS4wNS0xMS41MS0uMDQtMi4wMS0uODQtMy42Ny0yLjQ5LTQuOTYtNy4zMy01LjctMTQuMzgtMTEuNzQtMjEuMDgtMTguMTgtMi4wNy0xLjk5LTQuMDMtNC4xNS02LjMzLTUuODUtNS4xNy0zLjgyLTkuOTMtOC4wNi0xNC4zNC0xMi43Mi0xLjUtMS41OS0zLjM0LTEuNjctNS4yNy0xLjczLTEuNjQtLjA1LTMuMzkuMDUtNC41MSwxLjI1LTQuNDgsNC43NS0xMC4xMiw3Ljc4LTE1Ljc4LDEwLjc1LTE0LjIsNy40NS05LjQxLDcuOTQtMjEuNTUtMi43OS0zLjM3LTIuOTctNy41Ny00LjgyLTEwLjU0LTguMjgtLjYzLS43My0xLjc0LS42OC0yLjU5LS4xMi03LjI1LDQuNjktMTQuNzUsOC45NS0yMi4yNSwxMy4yMy0xLjEuNjMtMi4wNywxLjQ4LTMuMDgsMi4yNS0uNjEuNDYtLjgzLDEuOTktLjUsMi42NC44OSwxLjc0LDEuOTksMy4zNSwzLjYzLDQuMzksNS43MiwzLjYzLDEwLjEyLDguODEsMTUuNDMsMTIuOTIsMS4wNS44MSwxLjYzLDIuMDEsMS43LDMuMzIuMTUsMi44OC4yMyw1Ljc2LjI0LDguNjQuMDgsMTYuOTcuMTcsMzMuOTQuMTgsNTAuOTEsMCw2LjM4LS4xOCwxMi43Ny0uMjcsMTkuMTUtLjA2LDMuODQtLjE4LDcuNjgtLjE1LDExLjUyLjA2LDYuMDcuMjksMTIuMTMuMzMsMTguMi4wMyw2LjA4LS4xMSwxMi4xNi0uMTQsMTguMjQsMCwxLjI4LDAsMi41Ni4wMSwzLjg0aDI5LjE3Yy43MS0uOTIsMS4xMy0yLjAzLDEuMTYtMy4zMS4wNy0yLjg4LDAtNS43Ni4wMS04LjY0LDAtMi4yNCwwLTQuNDguMDItNi43Mi4wMi0yLjU2LjIzLTUuMTMuMDMtNy42OC0uMTgtMi4yNSwxLjI4LTQuMzMuNS02LjU1LS44Ny0yLjQ2LS45MS01LjAyLTEuMDYtNy41OC0uMDItLjMxLjAzLS42My4wNy0uOTUuMDQtLjMyLjA2LS42NS4xOC0uOTQuMTItLjI5LjMtLjcxLjUzLS43Ny41My0uMTMsMS4yNC0uMzEsMS42My0uMDcsNC4xNiwyLjUxLDcuMzcsNi4xMSwxMC43LDkuNTYsMi4xNywyLjI2LDQuNjYsMi42Nyw2Ljc3Ljc1LDMuMTMtMi44NCw2LjcyLTQuODYsMTAuNC02Ljc5LDQuMjUtMi4yNCw4LjU0LTQuNCwxMi43MS02Ljc3LDEwLjg1LTYuMTYsMjEuNjEtMTIuNDcsMzIuNDctMTguNiwzLjIyLTEuODIsNC4yNC00LjU5LDQuMjctNy45Ni4wMS0xLjU5LS40My0zLjItLjI4LTQuNzdaTTE2NTMuMDIsMjM3LjI2Yy0xLjQyLjcxLTIuODIsMS40OC00LjI0LDIuMjEtLjI4LjE0LS41OS4yOC0uOS4yOC0uNjEsMC0xLjM1LjEtMS44My0uMTktMS4zNi0uODItMi43MS0xLjctMy44OC0yLjc1LTQuOTktNC40Ny05Ljk5LTguOTMtMTQuODQtMTMuNTUtNC44NS00LjYyLTkuNjEtOS4zMy0xNC45OS0xMy4zNi0xLjI2LS45NC0yLjQzLTIuMTEtMy4zNS0zLjM4LS43Mi0uOTgtMS0yLjI5LTEuNDktMy40NSwxLjA5LTMuNzcuMTUtNy42LjMyLTExLjQuMTctMy44Mi4xLTcuNjYuMTEtMTEuNDgsMC0xLjYtLjA1LTMuMTktLjA4LTQuNzguMTEsMCwuMjMsMCwuMzQsMC0uMTYtOC4yOS0uMzItMTYuNTgtLjQ2LTI0Ljg3LS4wMi0uOTUsMC0xLjkxLjA3LTIuODYuMjYtMy41NywzLjAzLTYuMjEsNy4wNS02LjUyLjg1LS4wNiwxLjk1LjMzLDIuNTkuOSw0LjA4LDMuNTgsOC4wNiw3LjI1LDEyLjA2LDEwLjkyLjcuNjQsMS4xNywxLjY2LDEuOTcsMi4wNiw0LjQsMi4xOCw3LjE3LDYuMjcsMTAuOTcsOS4xNiwzLjU1LDIuNyw2LjY2LDUuOTQsMTAuMDksOC44LDIuMzUsMS45NiwzLjc4LDQuMjcsMy44NCw3LjM2LjAxLjY0LjA3LDEuMjguMDgsMS45MS4xMSwxNi4yOC4yMywzMi41NS4yOSw0OC44MiwwLDIuNzQtMS4xNiw0LjkyLTMuNzMsNi4xOVoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xNzU1Ljc3LDI0MS42M2MtLjc5LjU0LTEuNTQsMS4xNi0yLjM4LDEuNi0yLjI2LDEuMi00LjU3LDIuMy02LjgzLDMuNDgtNC4yNSwyLjIxLTguNTgsNC4yOC0xMS44Miw4LjAxLS45MiwxLjA2LTMuNzEsMS4wOC00LjQyLjA0LTIuNDQtMy41Ni02LjQzLTUuMi05LjUyLTcuOTMtNC43OC00LjIzLTkuNDItOC42MS0xNC4yMy0xMi44LTEuNjMtMS40Mi0yLjE1LTMuMDktMi4xOC01LjA2LS4xLTgtLjItMTUuOTktLjI2LTIzLjk5LS4wNy05LjU5LS4zNy0xOS4xOS0uMDEtMjguNzcuMTgtNC43Ny0uNDktOS41NS4zMi0xNC4zLTEuMDItNC43Ny4zMi05LjUzLjA0LTE0LjMyLS4yOS00Ljc4LS4xNC05LjU5LS4yMi0xNC4zOC0uMDUtMy4yLS4wNi02LjQtLjI2LTkuNTktLjA4LTEuMjMtLjU3LTIuNDYtMS0zLjYzLS4zMy0uODktLjk0LTEuNzUtLjQxLTIuNjgsMS42Ni0yLjk0LDEuNTItNi4xMywxLjQ1LTkuMzQtLjE2LTguMzEtLjI1LTE2LjYzLS40LTI0Ljk1LS4wMy0xLjkxLS4xMi0zLjgzLS4zMy01Ljc0LS4xNC0xLjI5LS43NC0yLjQ3LTEuNzItMy4zNC0zLjM0LTIuOTYtNi43Mi01Ljg4LTEwLjA2LTguODQtLjctLjYyLS42Ni0yLjEyLDAtMi41OS43OC0uNTUsMS40Ny0xLjI1LDIuMzEtMS42OSwxLjQxLS43NSwyLjkzLTEuMjksNC4zNS0yLjAyLDQuODMtMi40OSw5LjU3LTUuMTEsMTMuMy05LjIxLjYzLS42OSwxLjQ3LTEuMjEsMi4yOC0xLjcyLDEuMTUtLjczLDIuNDEtLjg1LDMuNjMtLjE3LjgzLjQ2LDEuNzcuOSwyLjM1LDEuNjEsMy44OCw0LjczLDguNiw4LjUzLDEzLjM3LDEyLjMuNS4zOS45NC44NywxLjQsMS4zMSwxLjIsMS4xNSwxLjg2LDIuNTcsMi4wNSw0LjIxLjA3LjYzLjEsMS4yOC4wOCwxLjkyLS40NywxMS41MS0uMDYsMjMuMDIuMTQsMzQuNTMuMTYsOS4yNy4wOSwxOC41NS4xMywyNy44Mi4wNiwwLC4xMiwwLC4xOCwwLC4yNiwxMy43NS41NCwyNy40OS43Nyw0MS4yNC4wOCw0Ljc5LS40LDkuNjQuMTYsMTQuMzcuNzIsNi4wNi0uMTMsMTIuMDcuMTIsMTguMDkuMDcsMS41OC0uMDksMy4yMi0uNDcsNC43NS0uNjQsMi41NS0uMzQsNS4xLS4yNiw3LjY0LjExLDMuMzUsMS4zOCw2LjEyLDQuMjMsOC4xOSw1LjE4LDMuNzYsOS44MSw4LjE3LDE0LjQ0LDEyLjU2Ljg1LjgxLjY1LDIuNzUtLjI4LDMuNFoiLz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xODY4LjAzLDIxNi4wOWMtMi4xMiwxLjQyLTQuMTYsMi45OC02LjQxLDQuMTUtOS4wNyw0LjcyLTE3LjkyLDkuODItMjYuODQsMTQuODEtOS4yLDUuMTMtMTguNjYsOS43OS0yNy43NywxNS4wOC0uMjcuMTYtLjYuMjEtLjkuMzEtMS4zMi40My0yLjY3LjIyLTMuNjEtLjYzLTIuMzgtMi4xMi00LjU5LTQuNDItNi44Ny02LjY3LTguODktOC43NS0xOC43NC0xNi40Mi0yNy44OC0yNC45LTEuNC0xLjMtMi44NS0yLjU4LTQuMTMtMy45OS0xLjA5LTEuMjEtMS43LTIuNjktMS40NC00LjYyLDEuMjUtNC4xNi44Ny04LjYyLjc4LTEzLjExLS4yMS0xMC44Ny0uMjMtMjEuNzQtLjM1LTMyLjYxLS4wNS00LjE1LS4yMS04LjMtLjI2LTEyLjQ2LS4wMi0xLjcuNjYtMy4wMywyLjIyLTMuOTIsOC4yOS00Ljc5LDE2LjY0LTkuNDksMjQuODMtMTQuNDcsNS4xNy0zLjE1LDEwLjctNS43MiwxNi4xLTguNDksNC41Ni0yLjMzLDkuMTEtNC42NCwxMi45LTguMi42OC0uNjQsMS42NC0uOTgsMi40OS0xLjQuOTQtLjQ2LDEuODgtLjIyLDIuNzUuMjIuNTYuMjgsMS4xLjY2LDEuNTQsMS4xMSw2LjUyLDYuNiwxNCwxMi4xMiwyMC44MywxOC4zOCw0LDMuNjcsOC4yNyw3LjA1LDEyLjQsMTAuNTcuNDguNDEuODYuOTMsMS4zLDEuNC45NSwxLjAyLjgyLDMuNC0uMjgsNC4zOC0uNzEuNjMtMS4zNywxLjQyLTIuMjEsMS44MS0zLjIzLDEuNDgtNi4wNywzLjUzLTguODEsNS43NC0uNS40LS45Ny44Ny0xLjUyLDEuMTYtNy4xMSwzLjgxLTEzLjAyLDkuMjEtMTkuMSwxNC4zOS0zLjE1LDIuNjgtNi40NCw1LjE1LTEwLjA0LDcuMy00LjM4LDIuNjEtOC4zNSw1LjktMTIuNTEsOC44OC0yLjU5LDEuODUtNS4yNCwzLjYzLTcuODIsNS41LTEuMDkuNzktMS4yMywyLjMyLS40OSwzLjQyLDIuMTUsMy4yMSw0LjYzLDYuMTMsNy44MSw4LjM2LDMuOTUsMi43Niw3LjQ3LDUuOTYsMTAuNzYsOS40OCwzLjQ4LDMuNzQsNy4zLDcuMTYsMTEuMDEsMTAuNjcuOTIuODcsMi4wMSwxLjU4LDMuMDUsMi4zMSwxLjExLjc3LDIuMzguOTksMy42My40OSwxLjE4LS40NywyLjMtMS4xLDMuNDEtMS43Myw4LjYxLTQuODksMTcuMi05LjgyLDI1LjgzLTE0LjY5LDEuMS0uNjIsMi4zNC0xLDMuNTItMS40NS42OC0uMjYsMi4wOC4yNywyLjU3Ljg5LjQ4LjYyLjI0LDIuMDItLjQ5LDIuNTJaTTE4MTIuODYsMTc5LjU3YzQuOTQtMy40OSw5LjgxLTcuMDgsMTQuNjktMTAuNjQuNzctLjU2LDEuNDYtMS4yMywyLjE3LTEuODcsMS4wNy0uOTcuOTgtMy4xNy0uMTUtNC4zLS4yMy0uMjItLjQxLS41LS42NS0uNy04LjA0LTYuNzYtMTUuODktMTMuNzMtMjMuNjktMjAuNzYtMi4xMi0xLjkxLTQuNTItMy41Mi02LjgzLTUuMjItMS4xMi0uODMtMy4zMi0uMjUtNC4xOCwxLjExLS41Ljc5LTEuMDksMS42Ni0xLjE4LDIuNTUtLjIyLDIuMjEtLjI2LDQuNDUtLjIzLDYuNjcuMDgsNi4zNy4yMywxMi43NC4zNCwxOS4xMS0uMDcsMC0uMTMsMC0uMiwwLC4xNSw3Ljk3LjMsMTUuOTMuNDYsMjMuOSwwLC4zMi4xMS42My4xNC45NS4wNy45LDEuMzcsMS42OCwyLjA2LDEuMiw1Ljc1LTMuOTksMTEuNTMtNy45NCwxNy4yNS0xMS45OVoiLz48L2c+PGcgaWQ9Il80Ij48cGF0aCBkPSJNNjQ0LjM4LDI3NS43NnYtNDAuODdoLTc2LjQ2di00MC4yOGw0OC43OC0xNzYuOTVoODAuMjd2MTc0LjE3aDEzLjc3djQzLjA3aC0xMy43N3Y0MC44N2gtNTIuNTlaTTYxMy45MiwxOTEuODNoMzAuNDdWNjEuOWwtMzAuNDcsMTI5LjkzWiIvPjwvZz48ZyBpZD0iZGF0YSI+PHBhdGggZD0iTTE4LjA0LDI3NS42MlYxNy44MWg3MC45YzE4LjU1LDAsMzIuNTIsNS4xNSw0MS44OSwxNS40NSw5LjM4LDEwLjMsMTQuMDYsMjUuMzcsMTQuMDYsNDUuMTl2MTIwLjdjMCwyNC40MS00LjI3LDQzLjI2LTEyLjgyLDU2LjU0LTguNTUsMTMuMjgtMjMuNTEsMTkuOTItNDQuOSwxOS45MkgxOC4wNFpNNjkuOSwyMzAuMDZoOC45NGM5LjQ3LDAsMTQuMjEtNC41OSwxNC4yMS0xMy43N1Y4My4yOGMwLTguNTktMS4xNS0xNC4xNC0zLjQ0LTE2LjYzLTIuMy0yLjQ5LTYuOTYtMy43My0xMy45OS0zLjczaC01LjcxdjE2Ny4xNFoiLz48cGF0aCBkPSJNMTU4Ljk2LDI3NS42MkwxODMuODYsMTcuODFoODcuNDVsMjQuNDYsMjU3LjgxaC00OC43OGwtMy42Ni00MS42aC0zMS4wNWwtMy4yMiw0MS42aC01MC4xWk0yMTUuOTQsMTkyLjg1aDIzLjQ0bC0xMS4yOC0xMzEuMWgtMi4zNGwtOS44MSwxMzEuMVoiLz48cGF0aCBkPSJNMzI5LjkxLDI3NS42MlY2Ny4zMmgtMzAuNjJWMTcuODFoMTEyLjc5djQ5LjUxaC0zMC42MnYyMDguM2gtNTEuNTZaIi8+PHBhdGggZD0iTTQxNS42LDI3NS42MmwyNC45LTI1Ny44MWg4Ny40NWwyNC40NiwyNTcuODFoLTQ4Ljc4bC0zLjY2LTQxLjZoLTMxLjA1bC0zLjIyLDQxLjZoLTUwLjFaTTQ3Mi41OCwxOTIuODVoMjMuNDRsLTExLjI4LTEzMS4xaC0yLjM0bC05LjgxLDEzMS4xWiIvPjwvZz48L2c+PC9nPjwvc3ZnPg=="></a>
-    <h1>VLCC time charter rates, by the day</h1>
-    <p class="standfirst">Weekly time charter rates for a very large crude carrier on the Middle East to China run, in US dollars per day, since 2019. Hover or tap a point to read the rate.</p>
+<div class="wrap d4-viz" id="wrap">
+  <header class="page-only">
+    <p class="d4-kicker">VLCC time charter rates, by the day</p>
+    <p class="caption">US dollars per day, weekly. Middle East to China.</p>
   </header>
 
-  <div class="bar">
-    <ul class="legend" aria-label="Series">
-      <li class="baltic"><span class="key"></span><span>Baltic Exchange TD3C <small id="baltic-span"></small></span></li>
-      <li class="fearn"><span class="key"></span><span>Fearnleys VLCC Middle East to Far East <small id="fearn-span"></small></span></li>
+  <div class="top">
+    <ul class="d4-legend legend" aria-label="Series">
+      <li class="baltic">Baltic Exchange TD3C <small id="baltic-span"></small></li>
+      <li class="fearn">Fearnleys Middle East to Far East <small id="fearn-span"></small></li>
     </ul>
-    <div style="display:flex;gap:18px;align-items:baseline;flex-wrap:wrap">
-      <label class="toggle"><input type="checkbox" id="brent-toggle"> Show Brent crude: physical cargoes vs the futures screen</label>
-      <p class="hint">Arrow keys move along the weeks when the chart is focused.</p>
+    <div class="d4-controls">
+      <label class="d4-check"><input type="checkbox" id="brent-toggle"> Show Brent crude: physical cargoes vs the futures screen</label>
     </div>
   </div>
 
   <div class="chartbox" id="chartbox">
-    <svg class="chart" id="chart" role="img" tabindex="0" aria-describedby="chart-desc"></svg>
+    <svg class="chart" id="chart" role="img" tabindex="0" aria-labelledby="chart-desc"></svg>
     <p id="chart-desc" hidden></p>
-    <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    <div class="d4-tooltip" id="tip" role="status" aria-live="polite"></div>
   </div>
 
-  <p class="source">
-    Baltic Exchange weekly tanker report, TD3C round-trip time charter equivalent
-    for a 270,000-tonne cargo from Ras Tanura to Ningbo, Fridays. Fearnleys weekly
-    report, VLCC Middle East Gulf to Far East time charter equivalent, Friday
-    values; Fearnleys stopped publishing the dollar figure on April 25, 2023.
-    Brent physical: U.S. Energy Information Administration, Europe Brent spot price FOB (Dated Brent), daily.
-    Brent futures: ICE front-month contract, daily closes via Yahoo Finance.
-    Built by <a href="https://www.data4thepeople.com">Data 4 The People</a>.
+  <p class="d4-footer" id="footer">
+    <span>Built by <b>Data 4 The People</b>. Sources: Baltic Exchange, Fearnleys, EIA, ICE. <span id="through"></span></span>
+    <span class="links">
+      <button class="d4-disclose" id="notes-btn" aria-expanded="false" aria-controls="notes">Notes and disclaimers</button>
+      <a href="https://github.com/Data4ThePeople/VLCC#readme" target="_blank" rel="noopener">How we built this</a>
+    </span>
   </p>
 
-  <div class="notes">
-    <p><strong>What the number means.</strong> Brokers quote tanker freight as a
-    percentage of a yearly base rate. The Baltic Exchange and Fearnleys turn that
-    into what the ship earns per day after fuel and port costs, spread over a
-    round trip. That is the figure here. Two publishers are shown because
-    neither covers the whole period alone; where they overlap, they agree
-    within a few thousand dollars a day.</p>
-    <p><strong>Since March 2026</strong> the Baltic figure is an assessment for a
-    voyage few ships are making, because the route loads inside the Strait of
-    Hormuz. It still sets the price of freight contracts and futures, which is
-    why it is the number the market quotes.</p>
+  <div class="d4-notes" id="notes" hidden>
+      <p><strong>What the number means.</strong> Brokers quote tanker freight as a
+      percentage of a yearly base rate. The Baltic Exchange and Fearnleys turn that
+      into what the ship earns per day after fuel and port costs, spread over a
+      round trip. That is the figure here. Two publishers are shown because
+      neither covers the whole period alone; where they overlap, they agree
+      within a few thousand dollars a day.</p>
+      <p><strong>Since March 2026</strong> the Baltic figure is an assessment for a
+      voyage few ships are making, because the route loads inside the Strait of
+      Hormuz. It still sets the price of freight contracts and futures, which is
+      why it is the number the market quotes.</p>
+      <p><strong>Sources in detail.</strong> Baltic Exchange weekly tanker report, TD3C
+      round-trip time charter equivalent for a 270,000-tonne cargo from Ras Tanura
+      to Ningbo, Fridays. Fearnleys weekly report, VLCC Middle East Gulf to Far East
+      time charter equivalent, Friday values; Fearnleys stopped publishing the
+      dollar figure on April 25, 2023. Brent physical: U.S. Energy Information
+      Administration, Europe Brent spot price FOB (Dated Brent), daily. Brent
+      futures: ICE front-month contract, daily closes via Yahoo Finance.</p>
+      <p>Arrow keys move along the weeks when the chart has focus.</p>
   </div>
 
-  <details class="tbl">
-    <summary>Show the weekly numbers as a table</summary>
-    <div class="tblwrap"><table id="table"></table></div>
-  </details>
+  <div class="page-only">
+    <details>
+      <summary>Show the weekly numbers as a table</summary>
+      <div class="tblwrap"><table id="table"></table></div>
+    </details>
+  </div>
 </div>
 
 <script>
@@ -193,6 +490,7 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
 
   const B = DATA.baltic.points, F = DATA.fearnleys.points, BR = DATA.brent_spot.points, BF = DATA.brent_fut.points;
   const brentBox = document.getElementById('brent-toggle');
+  const parse = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
   const brMap = new Map(BR.map(p => [p.d, p.usd])), bfMap = new Map(BF.map(p => [p.d, p.usd]));
   const lookup = (map, d) => {                    // daily series: the value on the Friday or the nearest day before it
     if (map.has(d)) return map.get(d);
@@ -205,16 +503,14 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
   };
   const brentFor = d => lookup(brMap, d), futFor = d => lookup(bfMap, d);
   const bT = B.filter(p => p.tce != null), fT = F.filter(p => p.tce != null);
-  const parse = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const fmtDate = s => `${MON[+s.slice(5,7)-1]} ${+s.slice(8,10)}, ${s.slice(0,4)}`;
   const fmtUSD = v => (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
   const fmtK = v => v === 0 ? '$0' : (v < 0 ? '-$' : '$') + (Math.abs(v) / 1000).toLocaleString('en-US') + 'k';
 
-  // Legend spans, computed from the data.
-  const yr = s => s.slice(0, 4);
   document.getElementById('baltic-span').textContent = `${fmtDate(bT[0].d)} to ${fmtDate(bT[bT.length-1].d)}`;
   document.getElementById('fearn-span').textContent = `${fmtDate(fT[0].d)} to ${fmtDate(fT[fT.length-1].d)}`;
+  document.getElementById('through').textContent = `Data through ${fmtDate(bT[bT.length-1].d)}. Updated weekly.`;
 
   // Union of weekly dates, for the crosshair.
   const byDate = new Map();
@@ -227,8 +523,10 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
   const peak = bT.reduce((m, p) => p.tce > m.tce ? p : m, bT[0]);
   document.getElementById('chart-desc').textContent =
     `Line chart of weekly VLCC time charter rates from ${fmtDate(fT[0].d)} to ${fmtDate(latest.d)}. ` +
-    `Latest Baltic TD3C reading ${fmtUSD(latest.tce)} a day on ${fmtDate(latest.d)}, the high of the series. ` +
-    `Earlier peaks in October 2019 and March 2020 were near $300,000 a day. The weekly table below the chart lists every value.`;
+    `Earlier peaks in October 2019 and March 2020 were near $300,000 a day. ` +
+    `Rates rose after February 2026 to a high of ${fmtUSD(peak.tce)} a day on ${fmtDate(peak.d)}` +
+    (peak === latest ? '.' : `, and the latest Baltic TD3C reading is ${fmtUSD(latest.tce)} a day on ${fmtDate(latest.d)}.`) +
+    ' Arrow keys move along the weeks.';
 
   // Events annotated on the chart. Each is anchored to the highest weekly
   // value within the window after the date, so the label points at the spike.
@@ -243,32 +541,28 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
   const tip = document.getElementById('tip');
   const NS = 'http://www.w3.org/2000/svg';
   const el = (n, a, parent) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+  const css = getComputedStyle(document.getElementById('wrap'));
+  const C = k => css.getPropertyValue(k).trim();
 
   let geo = null, focusIdx = -1;
 
   function layout() {
     const W = box.clientWidth;
+    const narrow = W < 600;
+    const brentOn = brentBox.checked && BR.length > 0;
     let H;
     if (framed) {
-      const wrap = document.getElementById('wrap');
-      let other = 0;
-      for (const c of wrap.children) if (c !== box && c.offsetParent !== null) other += c.getBoundingClientRect().height;
-      const cs = getComputedStyle(wrap);
-      H = Math.max(260, document.documentElement.clientHeight - other - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 4);
+      H = Math.max(260, box.clientHeight);
     } else {
-      H = Math.round(Math.min(560, Math.max(340, W * 0.52)));
+      H = brentOn ? Math.round(Math.min(720, Math.max(480, W * 0.7))) : Math.round(Math.min(560, Math.max(360, W * 0.55)));
     }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('width', W); svg.setAttribute('height', H);
-    const narrow = W < 560;
-    const m = { l: narrow ? 54 : 70, r: narrow ? 14 : 24, t: 22, b: narrow ? 30 : 36 };
-    const brentOn = brentBox.checked && BR.length > 0;
-    if (!framed && brentOn) H = Math.round(Math.min(700, Math.max(460, W * 0.68)));
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+    const m = { l: narrow ? 60 : 72, r: narrow ? 8 : 16, t: 28, b: narrow ? 26 : 30 };
     const pw = W - m.l - m.r, totalH = H - m.t - m.b;
-    const gap = 34;
-    const ph = brentOn ? Math.round((totalH - gap) * 0.66) : totalH;
-    const pb = m.t + ph;                          // bottom of the earnings plot
+    const gap = 60;
+    const ph = brentOn ? Math.round((totalH - gap) * 0.64) : totalH;
+    const pb = m.t + ph;                          // bottom of the rates plot
     const bTop = pb + gap, bBot = H - m.b;        // the Brent panel, when shown
     const bMax = brentOn ? Math.ceil(Math.max(...BR.map(p => p.usd), ...BF.map(p => p.usd)) / 20) * 20 : 0;
     const yb = v => bTop + (bMax - v) / bMax * (bBot - bTop);
@@ -285,12 +579,13 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
     return { W, H, m, pw, ph, pb, x, y, yMin, yMax, step, t0, t1, narrow, brentOn, bTop, bBot, bMax, yb };
   }
 
-  function pathFor(pts, maxGapDays) {
+  function pathFor(pts, maxGapDays, val, ys) {
     let d = '', prev = null;
     for (const p of pts) {
       const t = parse(p.d);
+      if (t < geo.t0 || t > geo.t1) continue;
       const move = !prev || (t - prev) > maxGapDays * 86400000;
-      d += (move ? 'M' : 'L') + geo.x(t).toFixed(1) + ' ' + geo.y(p.tce).toFixed(1);
+      d += (move ? 'M' : 'L') + geo.x(t).toFixed(1) + ' ' + ys(val(p)).toFixed(1);
       prev = t;
     }
     return d;
@@ -300,16 +595,19 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
     geo = layout();
     const { W, H, m, x, y, yMin, yMax, step, t0, t1, narrow, pb, brentOn, bTop, bBot, bMax, yb } = geo;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const tick = narrow ? 13 : 14;
 
-    // Gridlines and y ticks
-    const g = el('g', {}, svg);
+    // Gridlines and y ticks: light, horizontal only; a stronger line at zero
+    const g = el('g', { 'font-size': tick, fill: C('--d4-text-muted') }, svg);
+    const yEvery = Math.max(1, Math.ceil(26 / (y(0) - y(step))));   // at least 26px between labels
     for (let v = yMin; v <= yMax - step * 0.3; v += step) {
       const yy = y(v);
-      el('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: v === 0 ? 'var(--grid)' : 'var(--hair)', 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, g);
-      const t = el('text', { x: m.l - 8, y: yy + 4, 'text-anchor': 'end', class: 'ytick' }, g);
+      if (Math.round(v / step) % yEvery) continue;
+      el('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: v === 0 ? C('--d4-text-muted') : C('--d4-grid'), 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, g);
+      const t = el('text', { x: m.l - 8, y: yy + 4, 'text-anchor': 'end' }, g);
       t.textContent = fmtK(v);
     }
-    const at = el('text', { x: 6, y: m.t - 8, 'text-anchor': 'start', class: 'axis-title' }, g);
+    const at = el('text', { x: 0, y: m.t - 12, 'text-anchor': 'start' }, g);
     at.textContent = narrow ? '$/day' : 'US dollars per day';
 
     // X ticks: one per year
@@ -318,36 +616,30 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
       const t = Date.UTC(yr, 0, 1);
       if (t < t0 || t > t1) continue;
       const xx = x(t);
-      el('line', { x1: xx, x2: xx, y1: H - m.b, y2: H - m.b + 5, stroke: 'var(--grid)', 'stroke-width': 1 }, g);
-      const lab = el('text', { x: xx + 4, y: H - m.b + 17, 'text-anchor': 'start' }, g);
+      el('line', { x1: xx, x2: xx, y1: H - m.b, y2: H - m.b + 5, stroke: C('--d4-grid'), 'stroke-width': 1 }, g);
+      const lab = el('text', { x: xx + 4, y: H - m.b + (narrow ? 17 : 19), 'text-anchor': 'start' }, g);
       lab.textContent = narrow ? "'" + String(yr).slice(2) : String(yr);
+      if (xx + 4 + lab.getComputedTextLength() > W) lab.remove();   // a year that starts too close to the edge
     }
-    el('line', { x1: m.l, x2: W - m.r, y1: pb, y2: pb, stroke: 'var(--grid)', 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, g);
 
     // Brent panel: same time axis, its own dollar-per-barrel scale
     if (brentOn) {
-      const bg = el('g', {}, svg);
+      const bg = el('g', { 'font-size': tick, fill: C('--d4-text-muted') }, svg);
       const bstep = bMax > 100 ? 40 : 20;
       for (let v = 0; v <= bMax; v += bstep) {
         const yy = yb(v);
-        el('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: v === 0 ? 'var(--grid)' : 'var(--hair)', 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, bg);
-        const t = el('text', { x: m.l - 8, y: yy + 4, 'text-anchor': 'end', class: 'ytick' }, bg);
+        el('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: v === 0 ? C('--d4-text-muted') : C('--d4-grid'), 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, bg);
+        const t = el('text', { x: m.l - 8, y: yy + 4, 'text-anchor': 'end' }, bg);
         t.textContent = '$' + v;
       }
-      const pt = el('text', { x: m.l, y: bTop - 9, class: 'panel-title' }, bg);
-      pt.textContent = narrow ? 'Brent, $ per barrel' : 'Brent crude oil, US dollars per barrel';
-      if (!narrow) {                              // in-panel key: physical (dark) and futures (light)
-        let kx = m.l + pt.getComputedTextLength() + 18;
-        for (const [cls, label] of [['brent-line', 'physical cargoes (EIA spot)'], ['fut-line', 'front-month futures (ICE)']]) {
-          el('line', { x1: kx, x2: kx + 16, y1: bTop - 13, y2: bTop - 13, class: cls, 'stroke-width': 2.5 }, bg);
-          const kt = el('text', { x: kx + 21, y: bTop - 9, class: 'panel-key' }, bg); kt.textContent = label;
-          kx += 21 + kt.getComputedTextLength() + 16;
-        }
+      const pt = el('text', { x: 0, y: bTop - 24, class: 'panel-title' }, bg);
+      pt.textContent = narrow ? 'Brent crude, $ per barrel' : 'Brent crude oil, US dollars per barrel';
+      // Key as colored words, on the line under the panel title
+      let kx = 0;
+      for (const [cls, label] of [['k-phys', narrow ? 'physical' : 'physical cargoes (EIA spot)'], ['k-fut', narrow ? 'futures' : 'front-month futures (ICE)']]) {
+        const kt = el('text', { x: kx, y: bTop - 6, class: cls }, bg); kt.textContent = label;
+        kx += kt.getComputedTextLength() + 16;
       }
-      const pathOf = pts => { let d = '', prev = null;
-        for (const p of pts) { const t = parse(p.d); if (t < t0 || t > t1) continue;
-          d += (!prev || t - prev > 21 * 86400000 ? 'M' : 'L') + x(t).toFixed(1) + ' ' + yb(p.usd).toFixed(1); prev = t; }
-        return d; };
       // Shade the gap between the physical price and the screen on matched days
       const fm = new Map(BF.map(p => [p.d, p.usd]));
       const both = BR.filter(p => fm.has(p.d) && parse(p.d) >= t0 && parse(p.d) <= t1);
@@ -355,39 +647,49 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
         let d = '';
         both.forEach((p, i) => { d += (i ? 'L' : 'M') + x(parse(p.d)).toFixed(1) + ' ' + yb(p.usd).toFixed(1); });
         for (let i = both.length - 1; i >= 0; i--) d += 'L' + x(parse(both[i].d)).toFixed(1) + ' ' + yb(fm.get(both[i].d)).toFixed(1);
-        el('path', { d: d + 'Z', fill: '#3c4650', 'fill-opacity': 0.22, stroke: 'none', 'fill-rule': 'evenodd' }, bg);
+        el('path', { d: d + 'Z', fill: C('--d4-s3'), 'fill-opacity': 0.18, stroke: 'none', 'fill-rule': 'evenodd' }, bg);
       }
-      el('path', { d: pathOf(BF), fill: 'none', class: 'fut-line', 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, bg);
-      el('path', { d: pathOf(BR), fill: 'none', class: 'brent-line', 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, bg);
+      el('path', { d: pathFor(BF, 21, p => p.usd, yb), fill: 'none', stroke: C('--d4-context'), 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, bg);
+      el('path', { d: pathFor(BR, 21, p => p.usd, yb), fill: 'none', stroke: C('--d4-s3'), 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, bg);
       const lastB = BR[BR.length - 1];
-      el('circle', { cx: x(parse(lastB.d)), cy: yb(lastB.usd), r: 3.5, fill: '#3c4650' }, bg);
+      el('circle', { cx: x(parse(lastB.d)), cy: yb(lastB.usd), r: 3.5, fill: C('--d4-s3') }, bg);
       if (!narrow) {
         // Label in the empty band at the bottom right of the panel, with a
-        // leader up to the point, so it never sits on the line. If the last
-        // value is itself near the bottom, put the label just above the point.
+        // leader up to the point, so it never sits on the line.
         const lx = x(parse(lastB.d)), ly = yb(lastB.usd), labY = bBot - 8;
         const below = ly < labY - 34;
-        if (below) el('line', { x1: lx, x2: lx, y1: ly + 6, y2: labY - 13, stroke: 'var(--grid)', 'stroke-width': 1 }, bg);
+        if (below) el('line', { x1: lx, x2: lx, y1: ly + 6, y2: labY - 15, stroke: C('--d4-grid'), 'stroke-width': 1 }, bg);
         const bl = el('text', { x: lx - 6, y: below ? labY : ly - 10, 'text-anchor': 'end', class: 'ann' }, bg);
         bl.textContent = `$${lastB.usd.toFixed(2)}, ${fmtDate(lastB.d)}`;
       }
     }
 
     // Series (earlier series drawn first, the continuing series on top)
-    el('path', { d: pathFor(fT, 21), fill: 'none', stroke: 'var(--fearn)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
-    el('path', { d: pathFor(bT, 21), fill: 'none', stroke: 'var(--baltic)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    el('path', { d: pathFor(fT, 21, p => p.tce, y), fill: 'none', stroke: C('--d4-s2'), 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    el('path', { d: pathFor(bT, 21, p => p.tce, y), fill: 'none', stroke: C('--d4-s1'), 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
 
     // End marker and direct label on the latest Baltic reading
     const ex = x(parse(latest.d)), ey = y(latest.tce);
-    el('circle', { cx: ex, cy: ey, r: 6, fill: 'var(--panel)' }, svg);
-    el('circle', { cx: ex, cy: ey, r: 4, fill: 'var(--baltic)' }, svg);
-    const endlab = el('text', { x: ex - 10, y: ey + (ey < m.t + 18 ? 18 : 4), 'text-anchor': 'end', class: 'endlab' }, svg);
-    endlab.textContent = `${fmtUSD(latest.tce)} a day, ${fmtDate(latest.d)}`;
+    el('circle', { cx: ex, cy: ey, r: 6, fill: '#fff' }, svg);
+    el('circle', { cx: ex, cy: ey, r: 4, fill: C('--d4-s1') }, svg);
+    // Below and to the left of the point, ending short of the last place the
+    // line crosses the label's height, so the label never sits on the line.
+    const labBase = ey + 22, bandTop = labBase - 14, bandBot = labBase + 4;
+    let right = ex - 10;
+    for (let i = bT.length - 1; i > 0; i--) {
+      const xa = x(parse(bT[i - 1].d)), xb = x(parse(bT[i].d));
+      const ya = y(bT[i - 1].tce), yb2 = y(bT[i].tce);
+      if (Math.max(ya, yb2) >= bandTop && Math.min(ya, yb2) <= bandBot && Math.min(xa, xb) < right) {
+        right = Math.min(right, Math.min(xa, xb) - 6); break;
+      }
+    }
+    const endlab = el('text', { x: right, y: labBase, 'text-anchor': 'end', class: 'endlab' }, svg);
+    endlab.textContent = narrow ? `${fmtUSD(latest.tce)} a day` : `${fmtUSD(latest.tce)} a day, ${fmtDate(latest.d)}`;
 
-    // Event annotations (hidden when narrow; the tooltip and notes carry them)
+    // Event annotations (hidden when narrow; the hover readout and notes carry them)
     if (!narrow) {
       const ag = el('g', {}, svg);
-      const placed = [];                        // x-extents of labels already on the top rows
+      const placed = [];
       for (const ev of EVENTS) {
         const t = parse(ev.d), tEnd = t + ev.days * 86400000;
         const cands = weeks.filter(w => { const wt = parse(w.d); return wt >= t - 3 * 86400000 && wt <= tEnd; })
@@ -396,34 +698,33 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
         if (!cands.length) continue;
         const top = cands.reduce((a, c) => c.v > a.v ? c : a);
         const px = x(parse(top.d)), py = y(top.v);
-        el('circle', { cx: px, cy: py, r: 3.5, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1 }, ag);
+        el('circle', { cx: px, cy: py, r: 3.5, fill: 'none', stroke: C('--d4-text'), 'stroke-width': 1 }, ag);
         if (ev.beside) {                          // label to the left of the point, no leader
           const lab = el('text', { x: px - 9, y: py + 4, 'text-anchor': 'end', class: 'ann' }, ag);
           lab.textContent = ev.text;
           continue;
         }
-        const approxW = ev.text.length * 6.4;
-        const x0 = px + 6, x1 = px + 6 + approxW;
+        const lab = el('text', { x: 0, y: 0, 'text-anchor': 'start', class: 'ann' }, ag);
+        lab.textContent = ev.text;
+        const wTxt = lab.getComputedTextLength();
+        const x0 = px + 6, x1 = px + 6 + wTxt;
         let row = 0;
         while (placed.some(p => p.row === row && x0 < p.x1 && x1 > p.x0)) row++;
-        const labY = m.t + 14 + row * 18;
-        if (labY + 10 > py) continue;             // no room above the spike: skip
+        const labY = m.t + 14 + row * 20;
+        if (labY + 10 > py) { lab.remove(); continue; }   // no room above the spike: skip
         placed.push({ row, x0, x1 });
-        el('line', { x1: px, x2: px, y1: labY + 4, y2: py - 7, stroke: 'var(--grid)', 'stroke-width': 1 }, ag);
-        const lab = el('text', { x: x0, y: labY, 'text-anchor': 'start', class: 'ann' }, ag);
-        lab.textContent = ev.text;
+        lab.setAttribute('x', x0); lab.setAttribute('y', labY);
+        el('line', { x1: px, x2: px, y1: labY + 5, y2: py - 7, stroke: C('--d4-grid'), 'stroke-width': 1 }, ag);
       }
     }
 
     // Hover layer
     const hg = el('g', { id: 'hover', style: 'display:none' }, svg);
-    el('line', { id: 'xh', y1: m.t, y2: H - m.b, stroke: 'var(--muted)', 'stroke-width': 1 }, hg);
-    el('circle', { id: 'hb', r: 4.5, fill: 'var(--baltic)', stroke: 'var(--panel)', 'stroke-width': 2 }, hg);
-    el('circle', { id: 'hf', r: 4.5, fill: 'var(--fearn)', stroke: 'var(--panel)', 'stroke-width': 2 }, hg);
-    el('circle', { id: 'hbr', r: 4.5, fill: '#3c4650', stroke: 'var(--panel)', 'stroke-width': 2 }, hg);
-    el('circle', { id: 'hbf', r: 4.5, fill: '#9aa3ad', stroke: 'var(--panel)', 'stroke-width': 2 }, hg);
+    el('line', { id: 'xh', y1: m.t, y2: H - m.b, stroke: C('--d4-text-muted'), 'stroke-width': 1 }, hg);
+    for (const [id, col] of [['hb', '--d4-s1'], ['hf', '--d4-s2'], ['hbr', '--d4-s3'], ['hbf', '--d4-context']])
+      el('circle', { id, r: 4.5, fill: C(col), stroke: '#fff', 'stroke-width': 2 }, hg);
     el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent', id: 'hit' }, svg);
-    if (focusIdx >= 0) showWeek(focusIdx, null);
+    if (focusIdx >= 0) showWeek(focusIdx);
   }
 
   function nearest(px) {
@@ -434,55 +735,63 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
     return lo;
   }
 
-  function showWeek(i, clientX) {
+  function dot(id, cx, cy) {
+    const c = document.getElementById(id);
+    if (cy == null) { c.style.display = 'none'; return; }
+    c.style.display = ''; c.setAttribute('cx', cx); c.setAttribute('cy', cy);
+  }
+
+  function showWeek(i) {
     focusIdx = i;
     const w = weeks[i];
     const px = geo.x(wTimes[i]);
-    const hg = document.getElementById('hover'); hg.style.display = '';
+    document.getElementById('hover').style.display = '';
     const xh = document.getElementById('xh'); xh.setAttribute('x1', px); xh.setAttribute('x2', px);
-    const hb = document.getElementById('hb'), hf = document.getElementById('hf');
-    if (w.b) { hb.style.display = ''; hb.setAttribute('cx', px); hb.setAttribute('cy', geo.y(w.b.tce)); } else hb.style.display = 'none';
-    if (w.f) { hf.style.display = ''; hf.setAttribute('cx', px); hf.setAttribute('cy', geo.y(w.f.tce)); } else hf.style.display = 'none';
-    const hbr = document.getElementById('hbr'), bv = geo.brentOn ? brentFor(w.d) : null;
-    if (bv != null) { hbr.style.display = ''; hbr.setAttribute('cx', px); hbr.setAttribute('cy', geo.yb(bv)); } else hbr.style.display = 'none';
-    const hbf = document.getElementById('hbf'), fv = geo.brentOn ? futFor(w.d) : null;
-    if (fv != null) { hbf.style.display = ''; hbf.setAttribute('cx', px); hbf.setAttribute('cy', geo.yb(fv)); } else hbf.style.display = 'none';
+    const bv = geo.brentOn ? brentFor(w.d) : null, fv = geo.brentOn ? futFor(w.d) : null;
+    dot('hb', px, w.b ? geo.y(w.b.tce) : null);
+    dot('hf', px, w.f ? geo.y(w.f.tce) : null);
+    dot('hbr', px, bv != null ? geo.yb(bv) : null);
+    dot('hbf', px, fv != null ? geo.yb(fv) : null);
 
     while (tip.firstChild) tip.removeChild(tip.firstChild);
-    const dd = document.createElement('span'); dd.className = 'tdate'; dd.textContent = 'Week of ' + fmtDate(w.d); tip.appendChild(dd);
+    const dd = document.createElement('b'); dd.textContent = 'Week of ' + fmtDate(w.d); tip.appendChild(dd);
     const row = (cls, val, who) => {
       const r = document.createElement('div'); r.className = 'row';
-      const k = document.createElement('span'); k.className = 'key ' + cls; r.appendChild(k);
       const v = document.createElement('span'); v.className = 'val'; v.textContent = val; r.appendChild(v);
-      const s = document.createElement('span'); s.className = 'who'; s.textContent = who; r.appendChild(s);
+      const s = document.createElement('span'); s.className = 'who ' + cls; s.textContent = who; r.appendChild(s);
       tip.appendChild(r);
     };
     if (w.b) row('baltic', fmtUSD(w.b.tce) + ' a day', `Baltic TD3C, WS ${w.b.ws}`);
     if (w.f) row('fearn', fmtUSD(w.f.tce) + ' a day', 'Fearnleys' + (w.f.ws != null ? `, WS ${w.f.ws}` : ''));
     if (geo.brentOn) {
-      const bv = brentFor(w.d), fv = futFor(w.d);
-      if (bv != null) row('brent', '$' + bv.toFixed(2) + ' a barrel', 'Brent physical cargoes, EIA spot');
-      if (fv != null) row('fut', '$' + fv.toFixed(2) + ' a barrel', 'Brent front-month futures, ICE');
-      if (bv != null && fv != null) { const g = bv - fv; row('fut', (g < 0 ? '-$' : '+$') + Math.abs(g).toFixed(2), 'physical over the screen'); }
+      if (bv != null) row('phys', '$' + bv.toFixed(2) + ' a barrel', 'Brent physical');
+      if (fv != null) row('fut', '$' + fv.toFixed(2) + ' a barrel', 'Brent futures');
+      if (bv != null && fv != null) { const gp = bv - fv; row('gap', (gp < 0 ? '-$' : '+$') + Math.abs(gp).toFixed(2), 'physical over the screen'); }
     }
-    if (w.b && w.b.note) { const n = document.createElement('div'); n.className = 'note'; n.textContent = w.b.note; tip.appendChild(n); }
+    if (w.b && w.b.note) { const n = document.createElement('div'); n.className = 'd4-note'; n.textContent = w.b.note; tip.appendChild(n); }
     tip.classList.add('on');
+    // Keep the readout inside the chart box: beside the crosshair, flipped
+    // at the right edge, clamped at both edges, above the highest point.
     const bw = box.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
     let left = px + 14; if (left + tw > bw - 4) left = px - tw - 14;
+    left = Math.max(4, Math.min(left, bw - tw - 4));
     const vals = [w.b ? geo.y(w.b.tce) : null, w.f ? geo.y(w.f.tce) : null].filter(v => v != null);
     let top = Math.min(...vals) - th - 12; if (top < 4) top = Math.max(...vals) + 16;
-    if (top + th > geo.H - 4) top = geo.H - th - 4;
+    top = Math.max(4, Math.min(top, geo.H - th - 4));
     tip.style.left = left + 'px'; tip.style.top = top + 'px';
   }
   function hide() { document.getElementById('hover').style.display = 'none'; tip.classList.remove('on'); focusIdx = -1; }
 
-  svg.addEventListener('pointermove', e => {
+  function point(e) {
     const r = svg.getBoundingClientRect();
     const px = e.clientX - r.left;
     if (px < geo.m.l - 6 || px > geo.W - geo.m.r + 6) { hide(); return; }
-    showWeek(nearest(px), e.clientX);
-  });
-  svg.addEventListener('pointerleave', hide);
+    showWeek(nearest(px));
+  }
+  svg.addEventListener('pointermove', point);
+  svg.addEventListener('pointerdown', point);                 // a tap shows the week
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+  document.addEventListener('pointerdown', e => { if (!svg.contains(e.target)) hide(); });
   svg.addEventListener('keydown', e => {
     let i = focusIdx < 0 ? weeks.length - 1 : focusIdx;
     if (e.key === 'ArrowLeft') i = Math.max(0, i - 1);
@@ -491,36 +800,52 @@ const DATA = {"built":"2026-12-15","baltic":{"name":"Baltic Exchange TD3C","publ
     else if (e.key === 'End') i = weeks.length - 1;
     else if (e.key === 'Escape') { hide(); return; }
     else return;
-    e.preventDefault(); showWeek(i, null);
+    e.preventDefault(); showWeek(i);
   });
   svg.addEventListener('blur', hide);
 
-  // Table view: the same numbers, reachable without hovering.
-  const table = document.getElementById('table');
-  const thead = document.createElement('thead'); const hr = document.createElement('tr');
-  for (const h of ['Week of', 'Baltic TD3C, $ per day', 'Baltic WS', 'Fearnleys, $ per day', 'Fearnleys WS', 'Brent physical, $ per barrel', 'Brent futures, $ per barrel', 'Note']) { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); }
-  thead.appendChild(hr); table.appendChild(thead);
-  const tb = document.createElement('tbody');
-  const fAll = new Map(F.map(p => [p.d, p]));
-  const bAll = new Map(B.map(p => [p.d, p]));
-  const allDates = [...new Set([...bAll.keys(), ...fAll.keys()])].sort().reverse();
-  for (const d of allDates) {
-    const b = bAll.get(d), f = fAll.get(d);
-    const tr = document.createElement('tr');
-    const bv = brentFor(d), fv = futFor(d);
-    for (const v of [fmtDate(d), b && b.tce != null ? fmtUSD(b.tce) : '', b ? b.ws : '', f && f.tce != null ? fmtUSD(f.tce) : '', f && f.ws != null ? f.ws : '', bv != null ? '$' + bv.toFixed(2) : '', fv != null ? '$' + fv.toFixed(2) : '', b && b.note ? b.note : '']) {
-      const td = document.createElement('td'); td.textContent = v == null ? '' : String(v); tr.appendChild(td);
+  // Table view (standalone page): the same numbers, reachable without hovering.
+  if (!framed) {
+    const table = document.getElementById('table');
+    const thead = document.createElement('thead'); const hr = document.createElement('tr');
+    for (const h of ['Week of', 'Baltic TD3C, $ per day', 'Baltic WS', 'Fearnleys, $ per day', 'Fearnleys WS', 'Brent physical, $ per barrel', 'Brent futures, $ per barrel', 'Note']) { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); }
+    thead.appendChild(hr); table.appendChild(thead);
+    const tb = document.createElement('tbody');
+    const fAll = new Map(F.map(p => [p.d, p]));
+    const bAll = new Map(B.map(p => [p.d, p]));
+    const allDates = [...new Set([...bAll.keys(), ...fAll.keys()])].sort().reverse();
+    for (const d of allDates) {
+      const b = bAll.get(d), f = fAll.get(d);
+      const tr = document.createElement('tr');
+      const bv = brentFor(d), fv = futFor(d);
+      for (const v of [fmtDate(d), b && b.tce != null ? fmtUSD(b.tce) : '', b ? b.ws : '', f && f.tce != null ? fmtUSD(f.tce) : '', f && f.ws != null ? f.ws : '', bv != null ? '$' + bv.toFixed(2) : '', fv != null ? '$' + fv.toFixed(2) : '', b && b.note ? b.note : '']) {
+        const td = document.createElement('td'); td.textContent = v == null ? '' : String(v); tr.appendChild(td);
+      }
+      tb.appendChild(tr);
     }
-    tb.appendChild(tr);
+    table.appendChild(tb);
   }
-  table.appendChild(tb);
+
+  // Notes and disclaimers: closed by default; in the frame they open over the chart.
+  const notesBtn = document.getElementById('notes-btn'), notes = document.getElementById('notes');
+  const footer = document.getElementById('footer');
+  const setNotes = open => {
+    notesBtn.setAttribute('aria-expanded', String(open));
+    notes.hidden = !open;
+    if (open && framed) {
+      const wrapR = document.getElementById('wrap').getBoundingClientRect(), fR = footer.getBoundingClientRect();
+      notes.style.setProperty('--d4-notes-bottom', Math.ceil(wrapR.bottom - fR.top + 4) + 'px');
+      notes.scrollTop = 0;
+    }
+  };
+  notesBtn.addEventListener('click', () => setNotes(notes.hidden));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !notes.hidden) { setNotes(false); notesBtn.focus(); } });
 
   try { if (new URLSearchParams(location.search).get('brent') === '1') brentBox.checked = true; } catch (e) {}
   brentBox.addEventListener('change', () => { hide(); render(); });
   render();
   let raf = 0;
-  new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }).observe(box);
-  if (framed) window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); });
+  new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }).observe(framed ? box : document.getElementById('wrap'));
 })();
 </script>
 </body>

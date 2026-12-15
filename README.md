@@ -11,7 +11,7 @@ The post text describes the market as of September 14, 2026. The chart updates e
 
 ## What's here
 
-- `dist/index.html`: the interactive chart, a self-contained page with the data inlined and no CDN.
+- `dist/index.html`: the interactive chart, a self-contained page with the data inlined and no CDN. It is built from `scripts/template.html` and `scripts/d4tp_chart.css`, a copy of the shared Data 4 The People chart styles.
 - `dist/data.json`: the same weekly series as JSON.
 - `data/`: the source data as CSV files.
   - `baltic_td3c_weekly.csv`: Baltic Exchange TD3C, weekly (Fridays).
@@ -67,11 +67,11 @@ To rebuild from the data already in `data/` without adding a row:
 .venv/bin/python3 scripts/build.py          # writes dist/ and research/TIEOUT.md
 ```
 
-Static images for the post:
+Static images for the post (written to `posts/supertanker-rates/images/v2/`; they use the shared chart theme in `~/.claude/d4tp-process`):
 
 ```sh
-.venv/bin/python3 scripts/static_chart.py        # weekly earnings chart PNG
-.venv/bin/python3 scripts/landed_cost_table.py   # landed cost table PNG
+.venv/bin/python3 scripts/static_chart.py        # still picture of the chart, with its CSV and .meta.json
+.venv/bin/python3 scripts/landed_cost_table.py   # landed cost table PNG and .meta.json
 ```
 
 `scripts/build_baltic_csv.py` assembled the original Baltic file from archived report pages. Its inputs are not in the repo, so it is kept as a record of how the file was built.

@@ -6,10 +6,8 @@ Inputs
   data/fearnleys_vlcc_meg_feast_daily.csv  Fearnleys VLCC MEG/Far East, daily
 
 Outputs
-  dist/index.html    self-contained page, data inlined, no CDN
-  dist/v2/index.html the same chart in the new site design (scripts/template_v2.html
-                     with scripts/d4tp_chart.css pasted in), for review before it replaces
-                     dist/index.html
+  dist/index.html    self-contained page, data inlined, no CDN, in the new site
+                     design (scripts/template.html with scripts/d4tp_chart.css pasted in)
   dist/data.json     the same weekly series as JSON
   research/TIEOUT.md every headline number, recomputed here
 
@@ -28,7 +26,6 @@ FEARN = ROOT / "data" / "fearnleys_vlcc_meg_feast_daily.csv"
 BRENT = ROOT / "data" / "brent_weekly.csv"
 CRUDE = ROOT / "data" / "crude_spot_vs_futures_daily.csv"
 TEMPLATE = ROOT / "scripts" / "template.html"
-TEMPLATE_V2 = ROOT / "scripts" / "template_v2.html"
 D4CSS = ROOT / "scripts" / "d4tp_chart.css"     # copy of ~/.claude/d4tp-process/d4tp_chart.css
 DIST = ROOT / "dist"
 TIEOUT = ROOT / "research" / "TIEOUT.md"
@@ -216,22 +213,11 @@ def main():
     DIST.mkdir(exist_ok=True)
     (DIST / "data.json").write_text(json.dumps(data, indent=1))
     tpl = TEMPLATE.read_text()
-    if "/*__DATA__*/" not in tpl:
-        sys.exit("template has no data slot")
-    import base64
-    logo = (ROOT / "logo" / "d4tp-text-dark.svg").read_bytes()
-    logo_uri = "data:image/svg+xml;base64," + base64.b64encode(logo).decode()
-    html = (tpl.replace("/*__DATA__*/", "const DATA = " + json.dumps(data, separators=(",", ":")) + ";")
-               .replace("__LOGO__", logo_uri))
+    if "/*__DATA__*/" not in tpl or "/*__D4CSS__*/" not in tpl:
+        sys.exit("template has no data or CSS slot")
+    html = (tpl.replace("/*__D4CSS__*/", D4CSS.read_text())
+               .replace("/*__DATA__*/", "const DATA = " + json.dumps(data, separators=(",", ":")) + ";"))
     (DIST / "index.html").write_text(html)
-    if TEMPLATE_V2.exists():
-        tpl2 = TEMPLATE_V2.read_text()
-        if "/*__DATA__*/" not in tpl2 or "/*__D4CSS__*/" not in tpl2:
-            sys.exit("template_v2 has no data or CSS slot")
-        (DIST / "v2").mkdir(exist_ok=True)
-        (DIST / "v2" / "index.html").write_text(
-            tpl2.replace("/*__D4CSS__*/", D4CSS.read_text())
-                .replace("/*__DATA__*/", "const DATA = " + json.dumps(data, separators=(",", ":")) + ";"))
     TIEOUT.write_text(tieout(baltic, fearn, fearn_daily, brent, spot, fut))
     print(f"dist/index.html {len(html)//1024} KB; baltic {len(baltic)} weeks, fearnleys {len(fearn)} weeks")
     print(TIEOUT.read_text())
