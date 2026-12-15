@@ -42,15 +42,28 @@ git pull -q --rebase --autostash || fail "git pull"
 "$PY" scripts/fetch_brent.py || fail "Brent weekly fetch"
 "$PY" scripts/fetch_brent_physical_vs_futures.py || fail "Brent daily fetch"
 
-out=$("$PY" scripts/update.py 2>&1); rc=$?
+# Fearnleys runs on its own, with one retry. If its API is down (timeouts on
+# Dec 5 and 7, 2026; a schema error Dec 11 to 14), the Baltic row still goes in
+# and the chart keeps the last Fearnleys data.
+fearn_note=""
+if ! "$PY" scripts/fetch_fearnleys.py; then
+  echo "Fearnleys failed; retrying in 60 seconds"
+  /bin/sleep 60
+  if ! "$PY" scripts/fetch_fearnleys.py; then
+    git checkout -q -- data/fearnleys_vlcc_meg_feast_daily.csv data/fearnleys_vlcc_usg_asia_lumpsum_daily.csv
+    fearn_note=" Fearnleys fetch failed; chart keeps its last Fearnleys data."
+  fi
+fi
+
+out=$("$PY" scripts/update.py --skip-fearnleys 2>&1); rc=$?
 echo "$out"
 baltic=""
 if [[ $rc -eq 0 ]]; then
   baltic=$(echo "$out" | grep '^added ')
 elif echo "$out" | grep -q 'already in'; then
-  "$PY" scripts/fetch_fearnleys.py && "$PY" scripts/build.py >/dev/null || fail "Fearnleys or build"
+  "$PY" scripts/build.py >/dev/null || fail "chart build"
 else
-  fail "Baltic row for last Friday not found; run update.py by hand with --ws and --tce"
+  fail "Baltic row for last Friday not found; run update.py by hand with --ws and --tce.$fearn_note"
 fi
 
 if git diff --quiet -- data dist research; then
@@ -60,7 +73,7 @@ fi
 brent=$(tail -1 data/brent_weekly.csv)
 line="- $(date +%F) Automatic weekly update."
 [[ -n "$baltic" ]] && line="$line Baltic ${baltic#added }."
-line="$line Brent weekly through ${brent%%,*} (\\\$${brent##*,})."
+line="$line Brent weekly through ${brent%%,*} (\\\$${brent##*,}).$fearn_note"
 echo "$line" >> STATUS.md
 
 git add STATUS.md data dist research
