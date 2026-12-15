@@ -6,8 +6,8 @@ Process: ~/.claude/d4tp-process/PROCESS.md
 ## Current
 
 Post: supertanker-rates
-Step: complete
-Since: 2026-09-14
+Step: 3 confirmed; 4 not started
+Since: 2026-12-15
 
 ## Steps
 
@@ -21,6 +21,7 @@ Since: 2026-09-14
 | 2e | SEO | 2026-09-14 | meta, keywords, FAQ schema, internal links, METI source |
 | 2f | Pushed to Prismic (draft) | 2026-09-14 | doc aqhiwxEAACoAjvRa, Migration Release |
 | 2g | Mailchimp teaser | 2026-09-14 | EMAIL.md approved; email hero JPG exported |
+| 3  | Social posts | 2026-12-15 | SOCIAL.md with Dec 11 data; animated GIF (one-off exception to text-only rule) |
 
 ## Stale
 
@@ -99,3 +100,4 @@ None.
 - 2026-12-15 Chart title above the embed now goes in a full-width text slice, lined up with the chart (importer change). Prismic draft re-pushed (Migration Release).
 - 2026-12-15 10px spacer between the chart title and the embed (12px was refused: Prismic spacers allow 5, 10, 15, 20, 30, 40 or 60px). Prismic draft re-pushed (Migration Release).
 - 2026-12-15 Step 3 drafted with the latest data: SOCIAL.md (X, Bluesky, LinkedIn) and an animated GIF (images/social/vlcc-rates-2026-12-11.gif, scripts/social_gif.py). GIF is a one-off exception to the text-only social rule, at Eric's request. Awaiting Eric's confirmation.
+- 2026-12-15 Step 3 confirmed.
