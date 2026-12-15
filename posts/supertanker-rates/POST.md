@@ -1,5 +1,5 @@
 ---
-title: Turns out oil is close to $150, in real life, not on your screen
+title: Supertanker rates: weekly VLCC tanker rates and the real cost of oil
 subtitle: Supertanker rates are at $862,150 a day. Here is what that does to the price of a barrel.
 slug: supertanker-rates
 date: 2026-09-14
@@ -7,7 +7,7 @@ time: 17:30:00-04:00
 section: Data 4 Thought
 hero: images/supertanker-rates-hero-1680x1080.png
 hero_alt: A supertanker made entirely of polished gold sails across a deep blue ocean in low afternoon sun, seen from above at a three-quarter angle. The long, low hull rides deep in the water, with gold pipework across the deck and a gold bridge and funnel at the stern. Whitecaps break at the bow and a golden reflection spreads across the water beside the hull under a clear sky.
-meta_title: VLCC Time Charter Rates, Updated Weekly
+meta_title: VLCC Supertanker Rates: Weekly Chart Since 2019
 description: Weekly VLCC supertanker rates since 2019 in one interactive chart, plus what shipping and insurance add to the real cost of a barrel of oil. Updated weekly.
 keywords: VLCC rates, supertanker rates, crude oil shipping rates, history of oil shipping rates, how oil delivery works, oil tanker freight rates, Strait of Hormuz shipping, cost to ship a barrel of oil
 schema_type: article
@@ -17,7 +17,7 @@ caption_spacer: 20px
 dividers: false
 ---
 
-# Turns out oil is close to $150, in real life, not on your screen
+# Supertanker rates: weekly VLCC tanker rates and the real cost of oil
 
 ::: blurb
 Please note: this post was first published on September 14, 2026. All of the text, and the numbers in the static table, describe the market as it stood that week. The interactive chart is live and updates every Friday with the latest VLCC rate from the Baltic Exchange. As time passes, the chart and the text will drift apart. Keep that in mind as you read.
