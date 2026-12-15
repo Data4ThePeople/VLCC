@@ -68,3 +68,4 @@ None.
 - 2026-11-23 Automatic weekly update. Brent weekly through 2026-11-13 (\$92.78).
 - 2026-12-04 Automatic weekly update. Baltic 2026-12-04: WS 987.81, $1,048,523 a day. Brent weekly through 2026-11-27 (\$95.43).
 - 2026-12-15 Manual update after failed automatic runs (Fearnleys API timeouts Dec 5 and 7, then a schema error Dec 11 to 14; it works again). Added Baltic 2026-11-27 (WS 1033.75, $1,100,100 a day), missed during the Thanksgiving-week failures, and 2026-12-11 (WS 975, $1,035,219 a day). Fixed Baltic 2026-11-20 WS from 315.63 to 1015.63 per the week 47 report. Brent weekly through 2026-12-04 (\$99.13). Fearnleys still ends 2026-12-04. weekly.sh now runs Fearnleys on its own with one retry, and a Fearnleys failure no longer blocks the Baltic row.
+- 2026-12-15 Re-pushed the Prismic draft (doc aqhiwxEAACoAjvRa, Migration Release); post text unchanged since Sep 18.
