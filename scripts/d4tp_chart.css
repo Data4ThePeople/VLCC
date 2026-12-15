@@ -285,13 +285,20 @@
 .d4-viz .d4-notes p { max-width: 72ch; margin: 0 0 10px; }
 .d4-viz .d4-notes p:last-child { margin-bottom: 0; }
 
-html.embed .d4-viz { position: relative; }
+/* Inside the article frame: room on every side (Eric, Dec 15, 2026). The frame
+   is the viewport, so vw here is the frame's width: 12px on phones, 24px at
+   article width. */
+html.embed .d4-viz {
+	--d4-pad-x: clamp(12px, 2.5vw, 24px);
+	position: relative;
+	padding: 16px var(--d4-pad-x) 12px;
+}
 html.embed .d4-viz .d4-notes {
 	position: absolute;
 	z-index: 10;
-	left: 0;
-	right: 0;
-	top: 0;
+	left: var(--d4-pad-x);
+	right: var(--d4-pad-x);
+	top: 16px;
 	bottom: var(--d4-notes-bottom, 40px);   /* set by the viz to the footer's height */
 	overflow: auto;
 	padding: 12px 14px;
