@@ -73,3 +73,4 @@ None.
 - 2026-12-15 New design approved and live: dist/index.html now built from the new template (shared d4tp_chart.css), notes and disclaimers behind a footer link, embed height 640px. POST.md: chart titles as #### headings, table from images/v2, sources added to the table caption. Prismic draft re-pushed (doc aqhiwxEAACoAjvRa, Migration Release). Weekly job also refreshes the still picture in images/v2.
 - 2026-12-15 Title changed (Eric accepted): "Supertanker rates: weekly VLCC tanker rates and the real cost of oil"; meta title "VLCC Supertanker Rates: Weekly Chart Since 2019". Slug unchanged. Prismic draft re-pushed (Migration Release).
 - 2026-12-15 More padding inside the embed frame (16px top, 12px bottom, 12 to 24px sides, from the shared d4tp_chart.css).
+- 2026-12-15 Chart title above the embed now goes in a full-width text slice, lined up with the chart (importer change). Prismic draft re-pushed (Migration Release).
