@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLCC time charter rates, by the day</title>
+<meta name="description" content="Weekly VLCC time charter rates, Middle East to China, in US dollars per day since 2019, from the Baltic Exchange and Fearnleys.">
+<style>
+/* ==== d4tp_chart.css (pasted from ~/.claude/d4tp-process; do not edit here) ==== */
+/*__D4CSS__*/
+/* ==== this chart ==== */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; }
+.legend .baltic { color: var(--d4-s1-text); }
+.legend .fearn { color: var(--d4-s2-text); }
+.chartbox { position: relative; }
+svg.chart { display: block; width: 100%; overflow: visible; }
+svg.chart text { font-family: var(--d4-font-body); }
+.chart .ann { fill: var(--d4-text); font-size: 14px; }
+.chart .endlab { fill: var(--d4-s1-text); font-size: 15px; font-weight: 600; }
+.chart .panel-title { fill: var(--d4-text); font-size: 14px; font-weight: 600; }
+.chart .k-phys { fill: var(--d4-s3-text); font-size: 14px; font-weight: 600; }
+.chart .k-fut { fill: var(--d4-text-muted); font-size: 14px; font-weight: 600; }
+.d4-tooltip .row { display: flex; align-items: baseline; gap: 8px; margin: 1px 0; }
+.d4-tooltip .val { font-weight: 700; }
+.d4-tooltip .who { font-size: 13px; font-weight: 600; }
+.d4-tooltip .baltic { color: var(--d4-s1-text); }
+.d4-tooltip .fearn { color: var(--d4-s2-text); }
+.d4-tooltip .phys { color: var(--d4-s3-text); }
+.d4-tooltip .fut, .d4-tooltip .gap { color: var(--d4-text-muted); }
+.d4-footer { border-top: 1px solid var(--d4-grid); padding-top: 6px; }
+
+/* Standalone page only: title, caption, source, notes, table */
+.page-only { display: none; }
+html:not(.embed) .page-only { display: block; }
+.caption { margin: 2px 0 0; font-size: 14px; font-style: italic; color: var(--d4-text-muted); }
+.d4-footer .links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.tblwrap { max-height: 420px; overflow: auto; border: 1px solid var(--d4-grid); }
+
+/* Inside the article frame: fill the frame height, never scroll */
+html.embed, html.embed body { height: 100%; overflow: hidden; }
+html.embed .wrap { height: 100%; max-width: none; padding: 8px 2px 4px; gap: 6px; }
+html.embed .chartbox { flex: 1 1 auto; min-height: 0; }
+html.embed svg.chart { height: 100%; }
+@container (max-width: 599px) {
+  .wrap { padding: 16px; }
+  .legend small { display: block; }
+}
+</style>
+</head>
+<body>
+<div class="wrap d4-viz" id="wrap">
+  <header class="page-only">
+    <p class="d4-kicker">VLCC time charter rates, by the day</p>
+    <p class="caption">US dollars per day, weekly. Middle East to China.</p>
+  </header>
+
+  <div class="top">
+    <ul class="d4-legend legend" aria-label="Series">
+      <li class="baltic">Baltic Exchange TD3C <small id="baltic-span"></small></li>
+      <li class="fearn">Fearnleys Middle East to Far East <small id="fearn-span"></small></li>
+    </ul>
+    <div class="d4-controls">
+      <label class="d4-check"><input type="checkbox" id="brent-toggle"> Show Brent crude: physical cargoes vs the futures screen</label>
+    </div>
+  </div>
+
+  <div class="chartbox" id="chartbox">
+    <svg class="chart" id="chart" role="img" tabindex="0" aria-labelledby="chart-desc"></svg>
+    <p id="chart-desc" hidden></p>
+    <div class="d4-tooltip" id="tip" role="status" aria-live="polite"></div>
+  </div>
+
+  <p class="d4-footer" id="footer">
+    <span>Built by <b>Data 4 The People</b>. Sources: Baltic Exchange, Fearnleys, EIA, ICE. <span id="through"></span></span>
+    <span class="links">
+      <button class="d4-disclose" id="notes-btn" aria-expanded="false" aria-controls="notes">Notes and disclaimers</button>
+      <a href="https://github.com/Data4ThePeople/VLCC#readme" target="_blank" rel="noopener">How we built this</a>
+    </span>
+  </p>
+
+  <div class="d4-notes" id="notes" hidden>
+      <p><strong>What the number means.</strong> Brokers quote tanker freight as a
+      percentage of a yearly base rate. The Baltic Exchange and Fearnleys turn that
+      into what the ship earns per day after fuel and port costs, spread over a
+      round trip. That is the figure here. Two publishers are shown because
+      neither covers the whole period alone; where they overlap, they agree
+      within a few thousand dollars a day.</p>
+      <p><strong>Since March 2026</strong> the Baltic figure is an assessment for a
+      voyage few ships are making, because the route loads inside the Strait of
+      Hormuz. It still sets the price of freight contracts and futures, which is
+      why it is the number the market quotes.</p>
+      <p><strong>Sources in detail.</strong> Baltic Exchange weekly tanker report, TD3C
+      round-trip time charter equivalent for a 270,000-tonne cargo from Ras Tanura
+      to Ningbo, Fridays. Fearnleys weekly report, VLCC Middle East Gulf to Far East
+      time charter equivalent, Friday values; Fearnleys stopped publishing the
+      dollar figure on April 25, 2023. Brent physical: U.S. Energy Information
+      Administration, Europe Brent spot price FOB (Dated Brent), daily. Brent
+      futures: ICE front-month contract, daily closes via Yahoo Finance.</p>
+      <p>Arrow keys move along the weeks when the chart has focus.</p>
+  </div>
+
+  <div class="page-only">
+    <details>
+      <summary>Show the weekly numbers as a table</summary>
+      <div class="tblwrap"><table id="table"></table></div>
+    </details>
+  </div>
+</div>
+
+<script>
+/*__DATA__*/
+
+(function () {
+  'use strict';
+  const framed = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+  if (framed) document.documentElement.classList.add('embed');
+
+  const B = DATA.baltic.points, F = DATA.fearnleys.points, BR = DATA.brent_spot.points, BF = DATA.brent_fut.points;
+  const brentBox = document.getElementById('brent-toggle');
+  const parse = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+  const brMap = new Map(BR.map(p => [p.d, p.usd])), bfMap = new Map(BF.map(p => [p.d, p.usd]));
+  const lookup = (map, d) => {                    // daily series: the value on the Friday or the nearest day before it
+    if (map.has(d)) return map.get(d);
+    const t = parse(d);
+    for (let k = 1; k <= 4; k++) {
+      const c = new Date(t - k * 86400000).toISOString().slice(0, 10);
+      if (map.has(c)) return map.get(c);
+    }
+    return null;
+  };
+  const brentFor = d => lookup(brMap, d), futFor = d => lookup(bfMap, d);
+  const bT = B.filter(p => p.tce != null), fT = F.filter(p => p.tce != null);
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const fmtDate = s => `${MON[+s.slice(5,7)-1]} ${+s.slice(8,10)}, ${s.slice(0,4)}`;
+  const fmtUSD = v => (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+  const fmtK = v => v === 0 ? '$0' : (v < 0 ? '-$' : '$') + (Math.abs(v) / 1000).toLocaleString('en-US') + 'k';
+
+  document.getElementById('baltic-span').textContent = `${fmtDate(bT[0].d)} to ${fmtDate(bT[bT.length-1].d)}`;
+  document.getElementById('fearn-span').textContent = `${fmtDate(fT[0].d)} to ${fmtDate(fT[fT.length-1].d)}`;
+  document.getElementById('through').textContent = `Data through ${fmtDate(bT[bT.length-1].d)}. Updated weekly.`;
+
+  // Union of weekly dates, for the crosshair.
+  const byDate = new Map();
+  for (const p of bT) byDate.set(p.d, { d: p.d, b: p });
+  for (const p of fT) { const o = byDate.get(p.d) || { d: p.d }; o.f = p; byDate.set(p.d, o); }
+  const weeks = [...byDate.values()].sort((a, b) => a.d < b.d ? -1 : 1);
+  const wTimes = weeks.map(w => parse(w.d));
+
+  const latest = bT[bT.length - 1];
+  const peak = bT.reduce((m, p) => p.tce > m.tce ? p : m, bT[0]);
+  document.getElementById('chart-desc').textContent =
+    `Line chart of weekly VLCC time charter rates from ${fmtDate(fT[0].d)} to ${fmtDate(latest.d)}. ` +
+    `Earlier peaks in October 2019 and March 2020 were near $300,000 a day. ` +
+    `Rates rose after February 2026 to a high of ${fmtUSD(peak.tce)} a day on ${fmtDate(peak.d)}` +
+    (peak === latest ? '.' : `, and the latest Baltic TD3C reading is ${fmtUSD(latest.tce)} a day on ${fmtDate(latest.d)}.`) +
+    ' Arrow keys move along the weeks.';
+
+  // Events annotated on the chart. Each is anchored to the highest weekly
+  // value within the window after the date, so the label points at the spike.
+  const EVENTS = [
+    { d: '2019-10-11', days: 14, text: 'Oct 2019: US sanctions on COSCO tankers' },
+    { d: '2020-03-13', days: 21, text: 'Mar 2020: price war, oil stored at sea' },
+    { d: '2026-02-28', days: 14, text: 'Feb 28, 2026: strikes on Iran, Hormuz closes', beside: true },
+  ];
+
+  const svg = document.getElementById('chart');
+  const box = document.getElementById('chartbox');
+  const tip = document.getElementById('tip');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a, parent) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+  const css = getComputedStyle(document.getElementById('wrap'));
+  const C = k => css.getPropertyValue(k).trim();
+
+  let geo = null, focusIdx = -1;
+
+  function layout() {
+    const W = box.clientWidth;
+    const narrow = W < 600;
+    const brentOn = brentBox.checked && BR.length > 0;
+    let H;
+    if (framed) {
+      H = Math.max(260, box.clientHeight);
+    } else {
+      H = brentOn ? Math.round(Math.min(720, Math.max(480, W * 0.7))) : Math.round(Math.min(560, Math.max(360, W * 0.55)));
+    }
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', W); svg.setAttribute('height', H);
+    const m = { l: narrow ? 60 : 72, r: narrow ? 8 : 16, t: 28, b: narrow ? 26 : 30 };
+    const pw = W - m.l - m.r, totalH = H - m.t - m.b;
+    const gap = 60;
+    const ph = brentOn ? Math.round((totalH - gap) * 0.64) : totalH;
+    const pb = m.t + ph;                          // bottom of the rates plot
+    const bTop = pb + gap, bBot = H - m.b;        // the Brent panel, when shown
+    const bMax = brentOn ? Math.ceil(Math.max(...BR.map(p => p.usd), ...BF.map(p => p.usd)) / 20) * 20 : 0;
+    const yb = v => bTop + (bMax - v) / bMax * (bBot - bTop);
+
+    const allV = bT.map(p => p.tce).concat(fT.map(p => p.tce));
+    const vmax = Math.max(...allV), vmin = Math.min(...allV);
+    const step = vmax > 500000 ? 100000 : 50000;
+    const yMax = Math.ceil(vmax / step) * step + step * 0.35;
+    const yMin = Math.min(0, Math.floor(vmin / step) * step);
+    const t0 = parse(fT[0].d) - 20 * 86400000;
+    const t1 = parse(latest.d) + 45 * 86400000;
+    const x = t => m.l + (t - t0) / (t1 - t0) * pw;
+    const y = v => m.t + (yMax - v) / (yMax - yMin) * ph;
+    return { W, H, m, pw, ph, pb, x, y, yMin, yMax, step, t0, t1, narrow, brentOn, bTop, bBot, bMax, yb };
+  }
+
+  function pathFor(pts, maxGapDays, val, ys) {
+    let d = '', prev = null;
+    for (const p of pts) {
+      const t = parse(p.d);
+      if (t < geo.t0 || t > geo.t1) continue;
+      const move = !prev || (t - prev) > maxGapDays * 86400000;
+      d += (move ? 'M' : 'L') + geo.x(t).toFixed(1) + ' ' + ys(val(p)).toFixed(1);
+      prev = t;
+    }
+    return d;
+  }
+
+  function render() {
+    geo = layout();
+    const { W, H, m, x, y, yMin, yMax, step, t0, t1, narrow, pb, brentOn, bTop, bBot, bMax, yb } = geo;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const tick = narrow ? 13 : 14;
+
+    // Gridlines and y ticks: light, horizontal only; a stronger line at zero
+    const g = el('g', { 'font-size': tick, fill: C('--d4-text-muted') }, svg);
+    const yEvery = Math.max(1, Math.ceil(26 / (y(0) - y(step))));   // at least 26px between labels
+    for (let v = yMin; v <= yMax - step * 0.3; v += step) {
+      const yy = y(v);
+      if (Math.round(v / step) % yEvery) continue;
+      el('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: v === 0 ? C('--d4-text-muted') : C('--d4-grid'), 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, g);
+      const t = el('text', { x: m.l - 8, y: yy + 4, 'text-anchor': 'end' }, g);
+      t.textContent = fmtK(v);
+    }
+    const at = el('text', { x: 0, y: m.t - 12, 'text-anchor': 'start' }, g);
+    at.textContent = narrow ? '$/day' : 'US dollars per day';
+
+    // X ticks: one per year
+    const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(t1).getUTCFullYear();
+    for (let yr = y0; yr <= y1; yr++) {
+      const t = Date.UTC(yr, 0, 1);
+      if (t < t0 || t > t1) continue;
+      const xx = x(t);
+      el('line', { x1: xx, x2: xx, y1: H - m.b, y2: H - m.b + 5, stroke: C('--d4-grid'), 'stroke-width': 1 }, g);
+      const lab = el('text', { x: xx + 4, y: H - m.b + (narrow ? 17 : 19), 'text-anchor': 'start' }, g);
+      lab.textContent = narrow ? "'" + String(yr).slice(2) : String(yr);
+      if (xx + 4 + lab.getComputedTextLength() > W) lab.remove();   // a year that starts too close to the edge
+    }
+
+    // Brent panel: same time axis, its own dollar-per-barrel scale
+    if (brentOn) {
+      const bg = el('g', { 'font-size': tick, fill: C('--d4-text-muted') }, svg);
+      const bstep = bMax > 100 ? 40 : 20;
+      for (let v = 0; v <= bMax; v += bstep) {
+        const yy = yb(v);
+        el('line', { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: v === 0 ? C('--d4-text-muted') : C('--d4-grid'), 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, bg);
+        const t = el('text', { x: m.l - 8, y: yy + 4, 'text-anchor': 'end' }, bg);
+        t.textContent = '$' + v;
+      }
+      const pt = el('text', { x: 0, y: bTop - 24, class: 'panel-title' }, bg);
+      pt.textContent = narrow ? 'Brent crude, $ per barrel' : 'Brent crude oil, US dollars per barrel';
+      // Key as colored words, on the line under the panel title
+      let kx = 0;
+      for (const [cls, label] of [['k-phys', narrow ? 'physical' : 'physical cargoes (EIA spot)'], ['k-fut', narrow ? 'futures' : 'front-month futures (ICE)']]) {
+        const kt = el('text', { x: kx, y: bTop - 6, class: cls }, bg); kt.textContent = label;
+        kx += kt.getComputedTextLength() + 16;
+      }
+      // Shade the gap between the physical price and the screen on matched days
+      const fm = new Map(BF.map(p => [p.d, p.usd]));
+      const both = BR.filter(p => fm.has(p.d) && parse(p.d) >= t0 && parse(p.d) <= t1);
+      if (both.length > 1) {
+        let d = '';
+        both.forEach((p, i) => { d += (i ? 'L' : 'M') + x(parse(p.d)).toFixed(1) + ' ' + yb(p.usd).toFixed(1); });
+        for (let i = both.length - 1; i >= 0; i--) d += 'L' + x(parse(both[i].d)).toFixed(1) + ' ' + yb(fm.get(both[i].d)).toFixed(1);
+        el('path', { d: d + 'Z', fill: C('--d4-s3'), 'fill-opacity': 0.18, stroke: 'none', 'fill-rule': 'evenodd' }, bg);
+      }
+      el('path', { d: pathFor(BF, 21, p => p.usd, yb), fill: 'none', stroke: C('--d4-context'), 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, bg);
+      el('path', { d: pathFor(BR, 21, p => p.usd, yb), fill: 'none', stroke: C('--d4-s3'), 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, bg);
+      const lastB = BR[BR.length - 1];
+      el('circle', { cx: x(parse(lastB.d)), cy: yb(lastB.usd), r: 3.5, fill: C('--d4-s3') }, bg);
+      if (!narrow) {
+        // Label in the empty band at the bottom right of the panel, with a
+        // leader up to the point, so it never sits on the line.
+        const lx = x(parse(lastB.d)), ly = yb(lastB.usd), labY = bBot - 8;
+        const below = ly < labY - 34;
+        if (below) el('line', { x1: lx, x2: lx, y1: ly + 6, y2: labY - 15, stroke: C('--d4-grid'), 'stroke-width': 1 }, bg);
+        const bl = el('text', { x: lx - 6, y: below ? labY : ly - 10, 'text-anchor': 'end', class: 'ann' }, bg);
+        bl.textContent = `$${lastB.usd.toFixed(2)}, ${fmtDate(lastB.d)}`;
+      }
+    }
+
+    // Series (earlier series drawn first, the continuing series on top)
+    el('path', { d: pathFor(fT, 21, p => p.tce, y), fill: 'none', stroke: C('--d4-s2'), 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    el('path', { d: pathFor(bT, 21, p => p.tce, y), fill: 'none', stroke: C('--d4-s1'), 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+
+    // End marker and direct label on the latest Baltic reading
+    const ex = x(parse(latest.d)), ey = y(latest.tce);
+    el('circle', { cx: ex, cy: ey, r: 6, fill: '#fff' }, svg);
+    el('circle', { cx: ex, cy: ey, r: 4, fill: C('--d4-s1') }, svg);
+    // Below and to the left of the point, ending short of the last place the
+    // line crosses the label's height, so the label never sits on the line.
+    const labBase = ey + 22, bandTop = labBase - 14, bandBot = labBase + 4;
+    let right = ex - 10;
+    for (let i = bT.length - 1; i > 0; i--) {
+      const xa = x(parse(bT[i - 1].d)), xb = x(parse(bT[i].d));
+      const ya = y(bT[i - 1].tce), yb2 = y(bT[i].tce);
+      if (Math.max(ya, yb2) >= bandTop && Math.min(ya, yb2) <= bandBot && Math.min(xa, xb) < right) {
+        right = Math.min(right, Math.min(xa, xb) - 6); break;
+      }
+    }
+    const endlab = el('text', { x: right, y: labBase, 'text-anchor': 'end', class: 'endlab' }, svg);
+    endlab.textContent = narrow ? `${fmtUSD(latest.tce)} a day` : `${fmtUSD(latest.tce)} a day, ${fmtDate(latest.d)}`;
+
+    // Event annotations (hidden when narrow; the hover readout and notes carry them)
+    if (!narrow) {
+      const ag = el('g', {}, svg);
+      const placed = [];
+      for (const ev of EVENTS) {
+        const t = parse(ev.d), tEnd = t + ev.days * 86400000;
+        const cands = weeks.filter(w => { const wt = parse(w.d); return wt >= t - 3 * 86400000 && wt <= tEnd; })
+          .map(w => ({ d: w.d, v: Math.max(w.b ? w.b.tce : -Infinity, w.f ? w.f.tce : -Infinity) }))
+          .filter(c => isFinite(c.v));
+        if (!cands.length) continue;
+        const top = cands.reduce((a, c) => c.v > a.v ? c : a);
+        const px = x(parse(top.d)), py = y(top.v);
+        el('circle', { cx: px, cy: py, r: 3.5, fill: 'none', stroke: C('--d4-text'), 'stroke-width': 1 }, ag);
+        if (ev.beside) {                          // label to the left of the point, no leader
+          const lab = el('text', { x: px - 9, y: py + 4, 'text-anchor': 'end', class: 'ann' }, ag);
+          lab.textContent = ev.text;
+          continue;
+        }
+        const lab = el('text', { x: 0, y: 0, 'text-anchor': 'start', class: 'ann' }, ag);
+        lab.textContent = ev.text;
+        const wTxt = lab.getComputedTextLength();
+        const x0 = px + 6, x1 = px + 6 + wTxt;
+        let row = 0;
+        while (placed.some(p => p.row === row && x0 < p.x1 && x1 > p.x0)) row++;
+        const labY = m.t + 14 + row * 20;
+        if (labY + 10 > py) { lab.remove(); continue; }   // no room above the spike: skip
+        placed.push({ row, x0, x1 });
+        lab.setAttribute('x', x0); lab.setAttribute('y', labY);
+        el('line', { x1: px, x2: px, y1: labY + 5, y2: py - 7, stroke: C('--d4-grid'), 'stroke-width': 1 }, ag);
+      }
+    }
+
+    // Hover layer
+    const hg = el('g', { id: 'hover', style: 'display:none' }, svg);
+    el('line', { id: 'xh', y1: m.t, y2: H - m.b, stroke: C('--d4-text-muted'), 'stroke-width': 1 }, hg);
+    for (const [id, col] of [['hb', '--d4-s1'], ['hf', '--d4-s2'], ['hbr', '--d4-s3'], ['hbf', '--d4-context']])
+      el('circle', { id, r: 4.5, fill: C(col), stroke: '#fff', 'stroke-width': 2 }, hg);
+    el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent', id: 'hit' }, svg);
+    if (focusIdx >= 0) showWeek(focusIdx);
+  }
+
+  function nearest(px) {
+    const t = geo.t0 + (px - geo.m.l) / geo.pw * (geo.t1 - geo.t0);
+    let lo = 0, hi = wTimes.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (wTimes[mid] < t) lo = mid + 1; else hi = mid; }
+    if (lo > 0 && Math.abs(wTimes[lo - 1] - t) < Math.abs(wTimes[lo] - t)) lo--;
+    return lo;
+  }
+
+  function dot(id, cx, cy) {
+    const c = document.getElementById(id);
+    if (cy == null) { c.style.display = 'none'; return; }
+    c.style.display = ''; c.setAttribute('cx', cx); c.setAttribute('cy', cy);
+  }
+
+  function showWeek(i) {
+    focusIdx = i;
+    const w = weeks[i];
+    const px = geo.x(wTimes[i]);
+    document.getElementById('hover').style.display = '';
+    const xh = document.getElementById('xh'); xh.setAttribute('x1', px); xh.setAttribute('x2', px);
+    const bv = geo.brentOn ? brentFor(w.d) : null, fv = geo.brentOn ? futFor(w.d) : null;
+    dot('hb', px, w.b ? geo.y(w.b.tce) : null);
+    dot('hf', px, w.f ? geo.y(w.f.tce) : null);
+    dot('hbr', px, bv != null ? geo.yb(bv) : null);
+    dot('hbf', px, fv != null ? geo.yb(fv) : null);
+
+    while (tip.firstChild) tip.removeChild(tip.firstChild);
+    const dd = document.createElement('b'); dd.textContent = 'Week of ' + fmtDate(w.d); tip.appendChild(dd);
+    const row = (cls, val, who) => {
+      const r = document.createElement('div'); r.className = 'row';
+      const v = document.createElement('span'); v.className = 'val'; v.textContent = val; r.appendChild(v);
+      const s = document.createElement('span'); s.className = 'who ' + cls; s.textContent = who; r.appendChild(s);
+      tip.appendChild(r);
+    };
+    if (w.b) row('baltic', fmtUSD(w.b.tce) + ' a day', `Baltic TD3C, WS ${w.b.ws}`);
+    if (w.f) row('fearn', fmtUSD(w.f.tce) + ' a day', 'Fearnleys' + (w.f.ws != null ? `, WS ${w.f.ws}` : ''));
+    if (geo.brentOn) {
+      if (bv != null) row('phys', '$' + bv.toFixed(2) + ' a barrel', 'Brent physical');
+      if (fv != null) row('fut', '$' + fv.toFixed(2) + ' a barrel', 'Brent futures');
+      if (bv != null && fv != null) { const gp = bv - fv; row('gap', (gp < 0 ? '-$' : '+$') + Math.abs(gp).toFixed(2), 'physical over the screen'); }
+    }
+    if (w.b && w.b.note) { const n = document.createElement('div'); n.className = 'd4-note'; n.textContent = w.b.note; tip.appendChild(n); }
+    tip.classList.add('on');
+    // Keep the readout inside the chart box: beside the crosshair, flipped
+    // at the right edge, clamped at both edges, above the highest point.
+    const bw = box.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = px + 14; if (left + tw > bw - 4) left = px - tw - 14;
+    left = Math.max(4, Math.min(left, bw - tw - 4));
+    const vals = [w.b ? geo.y(w.b.tce) : null, w.f ? geo.y(w.f.tce) : null].filter(v => v != null);
+    let top = Math.min(...vals) - th - 12; if (top < 4) top = Math.max(...vals) + 16;
+    top = Math.max(4, Math.min(top, geo.H - th - 4));
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  function hide() { document.getElementById('hover').style.display = 'none'; tip.classList.remove('on'); focusIdx = -1; }
+
+  function point(e) {
+    const r = svg.getBoundingClientRect();
+    const px = e.clientX - r.left;
+    if (px < geo.m.l - 6 || px > geo.W - geo.m.r + 6) { hide(); return; }
+    showWeek(nearest(px));
+  }
+  svg.addEventListener('pointermove', point);
+  svg.addEventListener('pointerdown', point);                 // a tap shows the week
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+  document.addEventListener('pointerdown', e => { if (!svg.contains(e.target)) hide(); });
+  svg.addEventListener('keydown', e => {
+    let i = focusIdx < 0 ? weeks.length - 1 : focusIdx;
+    if (e.key === 'ArrowLeft') i = Math.max(0, i - 1);
+    else if (e.key === 'ArrowRight') i = Math.min(weeks.length - 1, i + 1);
+    else if (e.key === 'Home') i = 0;
+    else if (e.key === 'End') i = weeks.length - 1;
+    else if (e.key === 'Escape') { hide(); return; }
+    else return;
+    e.preventDefault(); showWeek(i);
+  });
+  svg.addEventListener('blur', hide);
+
+  // Table view (standalone page): the same numbers, reachable without hovering.
+  if (!framed) {
+    const table = document.getElementById('table');
+    const thead = document.createElement('thead'); const hr = document.createElement('tr');
+    for (const h of ['Week of', 'Baltic TD3C, $ per day', 'Baltic WS', 'Fearnleys, $ per day', 'Fearnleys WS', 'Brent physical, $ per barrel', 'Brent futures, $ per barrel', 'Note']) { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); }
+    thead.appendChild(hr); table.appendChild(thead);
+    const tb = document.createElement('tbody');
+    const fAll = new Map(F.map(p => [p.d, p]));
+    const bAll = new Map(B.map(p => [p.d, p]));
+    const allDates = [...new Set([...bAll.keys(), ...fAll.keys()])].sort().reverse();
+    for (const d of allDates) {
+      const b = bAll.get(d), f = fAll.get(d);
+      const tr = document.createElement('tr');
+      const bv = brentFor(d), fv = futFor(d);
+      for (const v of [fmtDate(d), b && b.tce != null ? fmtUSD(b.tce) : '', b ? b.ws : '', f && f.tce != null ? fmtUSD(f.tce) : '', f && f.ws != null ? f.ws : '', bv != null ? '$' + bv.toFixed(2) : '', fv != null ? '$' + fv.toFixed(2) : '', b && b.note ? b.note : '']) {
+        const td = document.createElement('td'); td.textContent = v == null ? '' : String(v); tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+    table.appendChild(tb);
+  }
+
+  // Notes and disclaimers: closed by default; in the frame they open over the chart.
+  const notesBtn = document.getElementById('notes-btn'), notes = document.getElementById('notes');
+  const footer = document.getElementById('footer');
+  const setNotes = open => {
+    notesBtn.setAttribute('aria-expanded', String(open));
+    notes.hidden = !open;
+    if (open && framed) {
+      const wrapR = document.getElementById('wrap').getBoundingClientRect(), fR = footer.getBoundingClientRect();
+      notes.style.setProperty('--d4-notes-bottom', Math.ceil(wrapR.bottom - fR.top + 4) + 'px');
+      notes.scrollTop = 0;
+    }
+  };
+  notesBtn.addEventListener('click', () => setNotes(notes.hidden));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !notes.hidden) { setNotes(false); notesBtn.focus(); } });
+
+  try { if (new URLSearchParams(location.search).get('brent') === '1') brentBox.checked = true; } catch (e) {}
+  brentBox.addEventListener('change', () => { hide(); render(); });
+  render();
+  let raf = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }).observe(framed ? box : document.getElementById('wrap'));
+})();
+</script>
+</body>
+</html>

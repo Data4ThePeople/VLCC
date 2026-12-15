@@ -34,7 +34,7 @@ fail() {
 # the pulled commits, stop rather than commit a file with conflict markers.
 REGEN=(data/brent_weekly.csv data/crude_spot_vs_futures_daily.csv
        data/fearnleys_vlcc_meg_feast_daily.csv data/fearnleys_vlcc_usg_asia_lumpsum_daily.csv
-       dist/index.html dist/data.json research/TIEOUT.md)
+       dist/index.html dist/v2/index.html dist/data.json research/TIEOUT.md)
 git diff --quiet || echo "leftover changes from an earlier run: $(git diff --name-only | tr '\n' ' ')"
 git checkout -q -- $REGEN || fail "reset of generated files"
 git pull -q --rebase --autostash || fail "git pull"

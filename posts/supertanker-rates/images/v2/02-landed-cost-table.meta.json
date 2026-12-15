@@ -1,0 +1,11 @@
+{
+  "title": "What a barrel of oil really costs, landed in China",
+  "caption": "US dollars per barrel, mid-September 2026. Prices dated September 11 to 14. Lines marked with an asterisk are our estimates; no published rate exists for them.",
+  "source": "ICE Futures Abu Dhabi (Murban), Platts (Dubai), ICE (Brent); Baltic Exchange, Bloomberg; Lloyd's List, Marsh, Breakwave, Howden Re",
+  "source_ids": [],
+  "alt": "Table: what a barrel of oil really costs landed in China, mid-September 2026, in US dollars per barrel. Three columns: a Middle East barrel priced at the headline Baltic rate of $862,150 a day loading inside the strait, a Middle East barrel loading at Fujairah outside the strait, and a Gulf of Mexico barrel. Loading-port prices $115, $131 and $108, plus freight and war-risk cover. Landed in China: $149 to $166, $141 to $145, and $123 to $126. Round trips of about 40, 38 and 90 days.",
+  "width": "wide",
+  "data_through": "2026-09-14",
+  "cadence": "one-time",
+  "method_link": "https://github.com/Data4ThePeople/VLCC#readme"
+}

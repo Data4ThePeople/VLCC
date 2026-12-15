@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
-"""Static PNG of the same chart in the house dark palette, for Prismic and
-Mailchimp. Reads dist/data.json so it can never disagree with the page.
+"""Still picture of the interactive chart's default view, in the new site design
+(~/.claude/d4tp-process/CHARTS.md). It is the fallback image for the embed and
+the chart in the Mailchimp email. Reads dist/data.json so it can never disagree
+with the page.
 
     .venv/bin/python scripts/static_chart.py
-Writes posts/supertanker-rates/images/01-vlcc-earnings-weekly.png.
+Writes posts/supertanker-rates/images/v2/01-vlcc-earnings-weekly.png, .csv and .meta.json.
 """
+import csv
 import json
+import os
+import sys
 from datetime import date
 from pathlib import Path
+
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, MultipleLocator
+
+sys.path.insert(0, os.path.expanduser("~/.claude/d4tp-process"))
+import d4tp_chart_style as d4  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 D = json.loads((ROOT / "dist" / "data.json").read_text())
-OUT = ROOT / "posts" / "supertanker-rates" / "images" / "01-vlcc-earnings-weekly.png"
-OUT.parent.mkdir(exist_ok=True)
+STEM = ROOT / "posts" / "supertanker-rates" / "images" / "v2" / "01-vlcc-earnings-weekly"
 
-BG, INK, MUTED, GRID = "#181A1B", "#BBBDC0", "#8f9296", "#2c2f31"
-BALTIC, FEARN = "#7fb0cf", "#e0895a"
 
 def series(pts):
     xs, ys = [], []
@@ -34,56 +39,83 @@ def series(pts):
         xs.append(d); ys.append(p["tce"]); prev = d
     return xs, ys
 
-plt.rcParams.update({"font.family": "serif", "font.serif": ["Georgia", "DejaVu Serif"],
-                     "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED})
-fig, ax = plt.subplots(figsize=(12, 6.75), dpi=150)
-fig.patch.set_facecolor(BG); ax.set_facecolor(BG)
-fx, fy = series(D["fearnleys"]["points"]); bx, by = series(D["baltic"]["points"])
-ax.plot(fx, fy, color=FEARN, lw=1.8, solid_joinstyle="round")
-ax.plot(bx, by, color=BALTIC, lw=1.8, solid_joinstyle="round")
-bt = [p for p in D["baltic"]["points"] if p["tce"] is not None]
-latest = bt[-1]
-ax.plot([date.fromisoformat(latest["d"])], [latest["tce"]], "o", color=BALTIC, ms=6, mec=BG, mew=1.5)
-ax.annotate(f"${latest['tce']:,} a day\n{date.fromisoformat(latest['d']).strftime('%b %-d, %Y')}",
-            (date.fromisoformat(latest["d"]), latest["tce"]), xytext=(-12, -4), textcoords="offset points",
-            ha="right", va="top", fontsize=11, color=INK, fontweight="bold")
 
-for ev, txt in [("2019-10-11", "Oct 2019: US sanctions\non COSCO tankers"),
-                ("2020-03-13", "Mar 2020: price war,\noil stored at sea"),
-                ("2026-02-28", "Feb 28, 2026: strikes on Iran,\nHormuz closes")]:
+def fmt_date(d):
+    return d.strftime("%b %-d, %Y")
+
+
+d4.use()
+fig, ax = d4.figure()
+bt = [p for p in D["baltic"]["points"] if p["tce"] is not None]
+ft = [p for p in D["fearnleys"]["points"] if p["tce"] is not None]
+fx, fy = series(ft)
+bx, by = series(bt)
+ax.plot(fx, fy, color=d4.SERIES[1], lw=2, solid_joinstyle="round")
+ax.plot(bx, by, color=d4.SERIES[0], lw=2, solid_joinstyle="round")
+d4.zero_line(ax)
+
+latest = bt[-1]
+ld = date.fromisoformat(latest["d"])
+peak = max(bt, key=lambda p: p["tce"])
+ax.plot([ld], [latest["tce"]], "o", color=d4.SERIES[0], ms=7, mec=d4.BG, mew=2, zorder=5)
+# Value and date to the left of the point, below the steep rise
+ax.annotate(f"${latest['tce']:,} a day\n{fmt_date(ld)}", (ld, latest["tce"]), xytext=(date(2026, 5, 1), 930000),
+            textcoords="data", ha="right", va="center", fontsize=d4.LABEL_PT,
+            fontweight="semibold", color=d4.SERIES_TEXT[0], linespacing=1.3)
+
+# Label positions in data units, in the empty parts of the plot
+for ev, txt, tx, ty, ha in [("2019-10-11", "Oct 2019: US sanctions\non COSCO tankers", date(2019, 6, 1), 720000, "left"),
+                            ("2020-03-13", "Mar 2020: price war,\noil stored at sea", date(2020, 10, 1), 360000, "left"),
+                            ("2026-02-28", "Feb 28, 2026: strikes on Iran,\nHormuz closes", date(2025, 12, 1), 600000, "right")]:
     d0 = date.fromisoformat(ev)
-    cands = [(date.fromisoformat(p["d"]), p["tce"]) for s in ("baltic", "fearnleys") for p in D[s]["points"]
-             if p["tce"] is not None and 0 <= (date.fromisoformat(p["d"]) - d0).days <= 21]
+    cands = [(date.fromisoformat(p["d"]), p["tce"]) for p in bt + ft
+             if 0 <= (date.fromisoformat(p["d"]) - d0).days <= 21]
     if not cands:
         continue
     px, py = max(cands, key=lambda c: c[1])
-    left = ev in ("2019-10-11", "2026-02-28")     # 2019 and 2026 labels sit up-left, 2020 up-right
-    ax.annotate(txt, (px, py), xytext=(-12 if left else 14, 70 if ev != "2020-03-13" else 95), textcoords="offset points",
-                ha="right" if left else "left", va="bottom", fontsize=10, color=INK,
-                arrowprops=dict(arrowstyle="-", color=GRID, lw=1))
+    ax.plot([px], [py], "o", ms=6, mfc="none", mec=d4.TEXT, mew=1, zorder=5)
+    # Text and leader drawn apart, so the overlap check measures only the words
+    ax.text(tx, ty, txt, ha=ha, va="bottom", fontsize=d4.NOTE_PT, color=d4.TEXT, linespacing=1.25)
+    ax.plot([px, tx], [py + 25000, ty - 15000], color=d4.GRID, lw=1, zorder=1)
 
+ax.yaxis.set_major_locator(MultipleLocator(200000))
 ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v/1000:,.0f}k" if v else "$0"))
-ax.xaxis.set_major_locator(mdates.YearLocator()); ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-ax.grid(axis="y", color=GRID, lw=0.8); ax.axhline(0, color=MUTED, lw=0.8)
-for s in ("top", "right", "left"):
-    ax.spines[s].set_visible(False)
-ax.spines["bottom"].set_color(GRID)
-ax.tick_params(length=0, labelsize=10.5)
-ax.set_ylabel("US dollars per day", fontsize=10.5, color=MUTED)
-fig.text(0.085, 0.955, "VLCC time charter rates, by the day", fontsize=17, fontweight="bold", color=INK, va="top")
-fig.text(0.085, 0.905, "Weekly time charter rates for a very large crude carrier, Middle East to China, since 2019",
-         fontsize=11.5, color=MUTED, va="top")
-fb = [p for p in D["fearnleys"]["points"] if p["tce"] is not None]
-def span(p): return f"{date.fromisoformat(p[0]['d']).strftime('%b %Y')} to {date.fromisoformat(p[-1]['d']).strftime('%b %Y')}"
-fig.canvas.draw()
-r = fig.canvas.get_renderer()
-def put(x, y, txt, **kw):
-    t = fig.text(x, y, txt, fontsize=10.5, **kw); return x + t.get_window_extent(r).width / fig.get_size_inches()[0] / fig.dpi
-x = put(0.085, 0.04, "Baltic Exchange TD3C", color=BALTIC, fontweight="bold")
-put(x + 0.006, 0.04, f"({span(bt)})", color=MUTED)
-x = put(0.085, 0.012, "Fearnleys VLCC Middle East to Far East", color=FEARN, fontweight="bold")
-put(x + 0.006, 0.012, f"({span(fb)})", color=MUTED)
-fig.text(0.985, 0.012, "Built by Data 4 The People", color=MUTED, fontsize=10.5, ha="right")
-fig.subplots_adjust(left=0.085, right=0.985, top=0.84, bottom=0.14)
-fig.savefig(OUT, facecolor=BG)
-print(f"wrote {OUT}")
+ax.xaxis.set_major_locator(mdates.YearLocator(2))
+ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+ax.set_xlim(date(2019, 2, 20), date(2027, 1, 10))
+ax.set_ylim(-60000, 1500000)
+ax.spines["bottom"].set_visible(False)
+ax.set_ylabel("")
+ax.text(0, 1.02, "US dollars per day", transform=ax.transAxes, fontsize=d4.TICK_PT,
+        color=d4.TEXT_MUTED, ha="left", va="bottom")
+# Legend: colored words, top left inside the plot, where the chart is empty
+ax.text(0.03, 0.93, "Baltic Exchange TD3C", transform=ax.transAxes, color=d4.SERIES_TEXT[0],
+        fontsize=d4.LABEL_PT, fontweight="semibold", va="bottom")
+ax.text(0.03, 0.86, "Fearnleys Middle East to Far East", transform=ax.transAxes,
+        color=d4.SERIES_TEXT[1], fontsize=d4.LABEL_PT, fontweight="semibold", va="bottom")
+
+d4.save(fig, STEM.with_suffix(".png"))
+
+with STEM.with_suffix(".csv").open("w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["date", "value", "series"])
+    for p in bt:
+        w.writerow([p["d"], p["tce"], "Baltic Exchange TD3C, US dollars per day"])
+    for p in ft:
+        w.writerow([p["d"], p["tce"], "Fearnleys VLCC Middle East to Far East, US dollars per day"])
+
+d4.write_meta(
+    STEM,
+    title="VLCC time charter rates, by the day",
+    caption="US dollars per day, weekly. Middle East to China.",
+    source="Baltic Exchange; Fearnleys; U.S. Energy Information Administration; ICE",
+    alt=(f"Line chart of weekly supertanker time charter rates, Middle East to China, from "
+         f"{fmt_date(date.fromisoformat(ft[0]['d']))} to {fmt_date(ld)}. Rates stayed under $300,000 a day "
+         f"until 2026, then rose after the Strait of Hormuz closed to a high of ${peak['tce']:,} a day on "
+         f"{fmt_date(date.fromisoformat(peak['d']))}. The latest reading is ${latest['tce']:,} a day."),
+    width="wide",
+    data_through=latest["d"],
+    cadence="weekly",
+    method_link="https://github.com/Data4ThePeople/VLCC#readme",
+)
+print(f"wrote {STEM}.png, .csv, .meta.json")
