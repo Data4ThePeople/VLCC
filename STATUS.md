@@ -44,29 +44,52 @@ None.
 - 2026-09-19 Weekly update: week 38 Baltic row added (Sep 18, WS 1,140, TCE \$1,212,503) via the r.jina.ai reader proxy, which gets past the Baltic site block; update.py now tries it first and the parser handles the from/to sentence form. Fearnleys through Sep 18 (WS 1100).
 - 2026-09-25 Weekly update: week 39 Baltic row added (Sep 25, WS 1,157.5, TCE \$1,235,414) via the r.jina.ai reader proxy. Fearnleys through Sep 25 (WS 1150).
 - 2026-09-25 Brent update: EIA weekly RBRTE through Sep 18 (\$124.15); daily physical vs futures through Sep 22 spot (\$114.89) and Sep 25 futures. EIA had not yet posted the week of Sep 25.
-- 2026-09-28 Automatic weekly update. Brent weekly through 2026-09-18 (\$124.15).
-- 2026-10-02 Automatic weekly update. Baltic 2026-10-02: WS 1145, $1,221,893 a day. Brent weekly through 2026-09-25 (\$117.08).
-- 2026-10-03 Automatic weekly update. Brent weekly through 2026-09-25 (\$117.08).
-- 2026-10-05 Automatic weekly update. Brent weekly through 2026-09-25 (\$117.08).
-- 2026-10-09 Automatic weekly update. Baltic 2026-10-09: WS 1318.75, $1,412,594 a day. Brent weekly through 2026-10-02 (\$120.03).
-- 2026-10-10 Automatic weekly update. Brent weekly through 2026-10-02 (\$120.03).
-- 2026-10-12 Automatic weekly update. Brent weekly through 2026-10-02 (\$120.03).
-- 2026-10-16 Automatic weekly update. Baltic 2026-10-16: WS 1281.25, $1,370,193 a day. Brent weekly through 2026-10-09 (\$127.43).
-- 2026-10-17 Automatic weekly update. Brent weekly through 2026-10-09 (\$127.43).
-- 2026-10-19 Automatic weekly update. Brent weekly through 2026-10-09 (\$127.43).
-- 2026-10-23 Automatic weekly update. Baltic 2026-10-23: WS 1208.13, $1,287,851 a day. Brent weekly through 2026-10-16 (\$125.59).
-- 2026-10-24 Automatic weekly update. Brent weekly through 2026-10-16 (\$125.59).
-- 2026-10-26 Automatic weekly update. Brent weekly through 2026-10-16 (\$125.59).
-- 2026-10-30 Automatic weekly update. Baltic 2026-10-30: WS 1262.5, $1,345,710 a day. Brent weekly through 2026-10-23 (\$121.02).
-- 2026-10-31 Automatic weekly update. Brent weekly through 2026-10-23 (\$121.02).
-- 2026-11-02 Automatic weekly update. Brent weekly through 2026-10-23 (\$121.02).
-- 2026-11-08 Automatic weekly update. Baltic 2026-11-06: WS 1220.63, $1,303,616 a day. Brent weekly through 2026-10-30 (\$121.17).
-- 2026-11-09 Automatic weekly update. Brent weekly through 2026-10-30 (\$121.17).
-- 2026-11-13 Automatic weekly update. Baltic 2026-11-13: WS 1014.38, $1,078,714 a day. Brent weekly through 2026-11-06 (\$100.41).
-- 2026-11-16 Automatic weekly update. Brent weekly through 2026-11-06 (\$100.41).
-- 2026-11-20 Automatic weekly update. Baltic 2026-11-20: WS 315.63, $1,079,794 a day. Brent weekly through 2026-11-13 (\$92.78).
-- 2026-11-23 Automatic weekly update. Brent weekly through 2026-11-13 (\$92.78).
-- 2026-12-04 Automatic weekly update. Baltic 2026-12-04: WS 987.81, $1,048,523 a day. Brent weekly through 2026-11-27 (\$95.43).
+- 2026-09-28 Automatic weekly update. Brent weekly through 2026-09-18 (\$124.15
+).
+- 2026-10-02 Automatic weekly update. Baltic 2026-10-02: WS 1145, $1,221,893 a day. Brent weekly through 2026-09-25 (\$117.08
+).
+- 2026-10-03 Automatic weekly update. Brent weekly through 2026-09-25 (\$117.08
+).
+- 2026-10-05 Automatic weekly update. Brent weekly through 2026-09-25 (\$117.08
+).
+- 2026-10-09 Automatic weekly update. Baltic 2026-10-09: WS 1318.75, $1,412,594 a day. Brent weekly through 2026-10-02 (\$120.03
+).
+- 2026-10-10 Automatic weekly update. Brent weekly through 2026-10-02 (\$120.03
+).
+- 2026-10-12 Automatic weekly update. Brent weekly through 2026-10-02 (\$120.03
+).
+- 2026-10-16 Automatic weekly update. Baltic 2026-10-16: WS 1281.25, $1,370,193 a day. Brent weekly through 2026-10-09 (\$127.43
+).
+- 2026-10-17 Automatic weekly update. Brent weekly through 2026-10-09 (\$127.43
+).
+- 2026-10-19 Automatic weekly update. Brent weekly through 2026-10-09 (\$127.43
+).
+- 2026-10-23 Automatic weekly update. Baltic 2026-10-23: WS 1208.13, $1,287,851 a day. Brent weekly through 2026-10-16 (\$125.59
+).
+- 2026-10-24 Automatic weekly update. Brent weekly through 2026-10-16 (\$125.59
+).
+- 2026-10-26 Automatic weekly update. Brent weekly through 2026-10-16 (\$125.59
+).
+- 2026-10-30 Automatic weekly update. Baltic 2026-10-30: WS 1262.5, $1,345,710 a day. Brent weekly through 2026-10-23 (\$121.02
+).
+- 2026-10-31 Automatic weekly update. Brent weekly through 2026-10-23 (\$121.02
+).
+- 2026-11-02 Automatic weekly update. Brent weekly through 2026-10-23 (\$121.02
+).
+- 2026-11-08 Automatic weekly update. Baltic 2026-11-06: WS 1220.63, $1,303,616 a day. Brent weekly through 2026-10-30 (\$121.17
+).
+- 2026-11-09 Automatic weekly update. Brent weekly through 2026-10-30 (\$121.17
+).
+- 2026-11-13 Automatic weekly update. Baltic 2026-11-13: WS 1014.38, $1,078,714 a day. Brent weekly through 2026-11-06 (\$100.41
+).
+- 2026-11-16 Automatic weekly update. Brent weekly through 2026-11-06 (\$100.41
+).
+- 2026-11-20 Automatic weekly update. Baltic 2026-11-20: WS 315.63, $1,079,794 a day. Brent weekly through 2026-11-13 (\$92.78
+).
+- 2026-11-23 Automatic weekly update. Brent weekly through 2026-11-13 (\$92.78
+).
+- 2026-12-04 Automatic weekly update. Baltic 2026-12-04: WS 987.81, $1,048,523 a day. Brent weekly through 2026-11-27 (\$95.43
+).
 - 2026-12-15 Manual update after failed automatic runs (Fearnleys API timeouts Dec 5 and 7, then a schema error Dec 11 to 14; it works again). Added Baltic 2026-11-27 (WS 1033.75, $1,100,100 a day), missed during the Thanksgiving-week failures, and 2026-12-11 (WS 975, $1,035,219 a day). Fixed Baltic 2026-11-20 WS from 315.63 to 1015.63 per the week 47 report. Brent weekly through 2026-12-04 (\$99.13). Fearnleys still ends 2026-12-04. weekly.sh now runs Fearnleys on its own with one retry, and a Fearnleys failure no longer blocks the Baltic row.
 - 2026-12-15 Re-pushed the Prismic draft (doc aqhiwxEAACoAjvRa, Migration Release); post text unchanged since Sep 18.
 - 2026-12-15 New-design rebuild for review: interactive chart at dist/v2/index.html (template_v2.html, shared d4tp_chart.css), fallback chart and landed-cost table in posts/supertanker-rates/images/v2 with CSV and .meta.json. Live chart and post unchanged until Eric approves.
@@ -74,4 +97,4 @@ None.
 - 2026-12-15 Title changed (Eric accepted): "Supertanker rates: weekly VLCC tanker rates and the real cost of oil"; meta title "VLCC Supertanker Rates: Weekly Chart Since 2019". Slug unchanged. Prismic draft re-pushed (Migration Release).
 - 2026-12-15 More padding inside the embed frame (16px top, 12px bottom, 12 to 24px sides, from the shared d4tp_chart.css).
 - 2026-12-15 Chart title above the embed now goes in a full-width text slice, lined up with the chart (importer change). Prismic draft re-pushed (Migration Release).
-- 2026-12-15 12px spacer between the chart title and the embed. Prismic draft re-pushed (Migration Release).
+- 2026-12-15 10px spacer between the chart title and the embed (12px was refused: Prismic spacers allow 5, 10, 15, 20, 30, 40 or 60px). Prismic draft re-pushed (Migration Release).
