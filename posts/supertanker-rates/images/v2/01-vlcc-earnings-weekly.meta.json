@@ -3,9 +3,9 @@
   "caption": "US dollars per day, weekly. Middle East to China.",
   "source": "Baltic Exchange; Fearnleys; U.S. Energy Information Administration; ICE",
   "source_ids": [],
-  "alt": "Line chart of weekly supertanker time charter rates, Middle East to China, from Mar 15, 2019 to Dec 11, 2026. Rates stayed under $300,000 a day until 2026, then rose after the Strait of Hormuz closed to a high of $1,412,594 a day on Oct 9, 2026. The latest reading is $1,035,219 a day.",
+  "alt": "Line chart of weekly supertanker time charter rates, Middle East to China, from Mar 15, 2019 to Dec 18, 2026. Rates stayed under $300,000 a day until 2026, then rose after the Strait of Hormuz closed to a high of $1,412,594 a day on Oct 9, 2026. The latest reading is $717,338 a day.",
   "width": "wide",
-  "data_through": "2026-12-11",
+  "data_through": "2026-12-18",
   "cadence": "weekly",
   "method_link": "https://github.com/Data4ThePeople/VLCC#readme"
 }
