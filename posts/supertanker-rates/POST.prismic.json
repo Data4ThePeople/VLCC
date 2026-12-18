@@ -1,9 +1,9 @@
 {
-  "page_title": "Turns out oil is close to $150, in real life, not on your screen",
+  "page_title": "Supertanker rates: weekly VLCC tanker rates and the real cost of oil",
   "page_subtitle": "Supertanker rates are at $862,150 a day. Here is what that does to the price of a barrel.",
   "published_date": "2026-09-14",
-  "updated_date": "2026-09-14",
-  "meta_title": "VLCC Time Charter Rates, Updated Weekly",
+  "updated_date": "2026-12-18",
+  "meta_title": "VLCC Supertanker Rates: Weekly Chart Since 2019",
   "meta_description": "Weekly VLCC supertanker rates since 2019 in one interactive chart, plus what shipping and insurance add to the real cost of a barrel of oil. Updated weekly.",
   "meta_keywords": "VLCC rates, supertanker rates, crude oil shipping rates, history of oil shipping rates, how oil delivery works, oil tanker freight rates, Strait of Hormuz shipping, cost to ship a barrel of oil",
   "make_this_main_post": false,
@@ -160,6 +160,33 @@
       }
     },
     {
+      "slice_type": "paragarph_text",
+      "slice_label": null,
+      "variation": "fullWidth",
+      "version": "initial",
+      "items": [],
+      "primary": {
+        "paragraph_text": [
+          {
+            "type": "heading4",
+            "text": "VLCC time charter rates, by the day",
+            "spans": [],
+            "direction": "ltr"
+          }
+        ]
+      }
+    },
+    {
+      "slice_type": "spacer",
+      "slice_label": null,
+      "variation": "default",
+      "version": "initial",
+      "items": [],
+      "primary": {
+        "spacer_value": "10px"
+      }
+    },
+    {
       "slice_type": "html_embed",
       "slice_label": null,
       "variation": "fullWidth",
@@ -169,12 +196,12 @@
         "html_content": [
           {
             "type": "preformatted",
-            "text": "<style>html,body{margin:0;padding:0;overflow:hidden}iframe{display:block}</style><iframe src=\"https://data4thepeople.github.io/VLCC/dist/index.html\" width=\"100%\" height=\"780\" style=\"border:0\" title=\"VLCC time charter rates, by the day\"></iframe>",
+            "text": "<style>html,body{margin:0;padding:0;overflow:hidden}iframe{display:block}</style><iframe src=\"https://data4thepeople.github.io/VLCC/dist/index.html\" width=\"100%\" height=\"640\" style=\"border:0\" title=\"VLCC time charter rates, by the day\"></iframe>",
             "spans": [],
             "direction": "ltr"
           }
         ],
-        "embed_height": "780px"
+        "embed_height": "640px"
       }
     },
     {
@@ -261,6 +288,33 @@
       }
     },
     {
+      "slice_type": "spacer",
+      "slice_label": null,
+      "variation": "default",
+      "version": "initial",
+      "items": [],
+      "primary": {
+        "spacer_value": "20px"
+      }
+    },
+    {
+      "slice_type": "paragarph_text",
+      "slice_label": null,
+      "variation": "default",
+      "version": "initial",
+      "items": [],
+      "primary": {
+        "paragraph_text": [
+          {
+            "type": "heading4",
+            "text": "What a barrel of oil really costs, landed in China",
+            "spans": [],
+            "direction": "ltr"
+          }
+        ]
+      }
+    },
+    {
       "slice_type": "blog_body_content_image",
       "slice_label": null,
       "variation": "default",
@@ -268,22 +322,22 @@
       "items": [],
       "primary": {
         "image": {
-          "id": "AigqLmVsop-2J7Eh",
+          "id": "9Txki9uPNMByqmxJ",
           "alt": "Table: what a barrel of oil really costs landed in China, mid-September 2026, in US dollars per barrel. Three columns: a Middle East barrel priced at the headline Baltic rate of $862,150 a day loading inside the strait, a Middle East barrel loading at Fujairah outside the strait, and a Gulf of Mexico barrel. Loading-port prices $115, $131 and $108, plus freight and war-risk cover. Landed in China: $149 to $166, $141 to $145, and $123 to $126. Round trips of about 40, 38 and 90 days.",
           "copyright": null,
           "dimensions": {
-            "width": 1800,
-            "height": 1035
+            "width": 1600,
+            "height": 1000
           }
         },
         "source_text": [
           {
             "type": "paragraph",
-            "text": "Prices dated September 11 to 14, 2026. Lines marked with an asterisk are our estimates; no published rate exists for them.",
+            "text": "Prices dated September 11 to 14, 2026. Lines marked with an asterisk are our estimates; no published rate exists for them. Sources: ICE Futures Abu Dhabi, Platts, ICE, Baltic Exchange, Bloomberg, Lloyd's List, Marsh, Breakwave, Howden Re.",
             "spans": [
               {
                 "start": 0,
-                "end": 122,
+                "end": 238,
                 "type": "em"
               }
             ],
@@ -663,5 +717,5 @@
       "height": 1080
     }
   },
-  "schema": "{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"Article\",\n      \"headline\": \"Turns out oil is close to $150, in real life, not on your screen\",\n      \"description\": \"Weekly VLCC supertanker rates since 2019 in one interactive chart, plus what shipping and insurance add to the real cost of a barrel of oil. Updated weekly.\",\n      \"image\": \"https://images.prismic.io/data4thepeople/vZhFpEudglinXjlY_supertanker-rates-hero-1680x1080.png?auto=format,compress\",\n      \"datePublished\": \"2026-09-14T17:30:00-04:00\",\n      \"dateModified\": \"2026-09-14T17:30:00-04:00\",\n      \"articleSection\": \"Data 4 Thought\",\n      \"license\": \"https://www.data4thepeople.com/terms-of-use\",\n      \"inLanguage\": \"en-US\",\n      \"isAccessibleForFree\": true,\n      \"keywords\": [\n        \"VLCC rates\",\n        \"supertanker rates\",\n        \"crude oil shipping rates\",\n        \"history of oil shipping rates\",\n        \"how oil delivery works\",\n        \"oil tanker freight rates\",\n        \"Strait of Hormuz shipping\",\n        \"cost to ship a barrel of oil\"\n      ],\n      \"author\": {\n        \"@type\": \"Person\",\n        \"name\": \"Eric Pachman\",\n        \"url\": \"https://www.data4thepeople.com/authors/eric-pachman\"\n      },\n      \"publisher\": {\n        \"@type\": \"Organization\",\n        \"name\": \"Data 4 The People\",\n        \"url\": \"https://data4thepeople.com\"\n      },\n      \"mainEntityOfPage\": {\n        \"@type\": \"WebPage\",\n        \"@id\": \"https://www.data4thepeople.com/p/supertanker-rates\"\n      },\n      \"@id\": \"https://www.data4thepeople.com/p/supertanker-rates#article\"\n    },\n    {\n      \"@type\": \"FAQPage\",\n      \"@id\": \"https://www.data4thepeople.com/p/supertanker-rates#faq\",\n      \"mainEntity\": [\n        {\n          \"@type\": \"Question\",\n          \"name\": \"What is a VLCC?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"A VLCC, or very large crude carrier, is the largest class of oil tanker in regular service. It carries about two million barrels of crude oil, is about 1,100 feet long, and is the workhorse of the long-haul trade from the Middle East to Asia.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"What does a VLCC day rate mean?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"The day rate is what the ship earns per day after paying for fuel and port fees, spread over a full round trip, ballast leg included. Brokers call it the time charter equivalent. The figure quoted in the news, and in this chart, is the Baltic Exchange's assessment for the TD3C route from Ras Tanura in Saudi Arabia to Ningbo in China.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"How much does it cost to ship a barrel of oil from the Middle East to China right now?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"In mid-September 2026, about $8 to $11.50 a barrel for a supertanker loading just outside the Strait of Hormuz, which is how most Middle East crude is moving, and $18.60 to $22 a barrel at the headline rate for a ship loading inside the strait. War-risk insurance comes on top. In a normal year the trip costs $1 to $2 a barrel.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"How often is this chart updated?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Every week. The Baltic Exchange publishes its weekly tanker report on Fridays, and the chart is updated when the new rate is out.\"\n          }\n        }\n      ]\n    }\n  ]\n}"
+  "schema": "{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"Article\",\n      \"headline\": \"Supertanker rates: weekly VLCC tanker rates and the real cost of oil\",\n      \"description\": \"Weekly VLCC supertanker rates since 2019 in one interactive chart, plus what shipping and insurance add to the real cost of a barrel of oil. Updated weekly.\",\n      \"image\": \"https://images.prismic.io/data4thepeople/vZhFpEudglinXjlY_supertanker-rates-hero-1680x1080.png?auto=format,compress\",\n      \"datePublished\": \"2026-09-14T17:30:00-04:00\",\n      \"dateModified\": \"2026-12-18T14:15:00-05:00\",\n      \"articleSection\": \"Data 4 Thought\",\n      \"license\": \"https://www.data4thepeople.com/terms-of-use\",\n      \"inLanguage\": \"en-US\",\n      \"isAccessibleForFree\": true,\n      \"keywords\": [\n        \"VLCC rates\",\n        \"supertanker rates\",\n        \"crude oil shipping rates\",\n        \"history of oil shipping rates\",\n        \"how oil delivery works\",\n        \"oil tanker freight rates\",\n        \"Strait of Hormuz shipping\",\n        \"cost to ship a barrel of oil\"\n      ],\n      \"author\": {\n        \"@type\": \"Person\",\n        \"name\": \"Eric Pachman\",\n        \"url\": \"https://www.data4thepeople.com/authors/eric-pachman\"\n      },\n      \"publisher\": {\n        \"@type\": \"Organization\",\n        \"name\": \"Data 4 The People\",\n        \"url\": \"https://data4thepeople.com\"\n      },\n      \"mainEntityOfPage\": {\n        \"@type\": \"WebPage\",\n        \"@id\": \"https://www.data4thepeople.com/p/supertanker-rates\"\n      },\n      \"@id\": \"https://www.data4thepeople.com/p/supertanker-rates#article\"\n    },\n    {\n      \"@type\": \"FAQPage\",\n      \"@id\": \"https://www.data4thepeople.com/p/supertanker-rates#faq\",\n      \"mainEntity\": [\n        {\n          \"@type\": \"Question\",\n          \"name\": \"What is a VLCC?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"A VLCC, or very large crude carrier, is the largest class of oil tanker in regular service. It carries about two million barrels of crude oil, is about 1,100 feet long, and is the workhorse of the long-haul trade from the Middle East to Asia.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"What does a VLCC day rate mean?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"The day rate is what the ship earns per day after paying for fuel and port fees, spread over a full round trip, ballast leg included. Brokers call it the time charter equivalent. The figure quoted in the news, and in this chart, is the Baltic Exchange's assessment for the TD3C route from Ras Tanura in Saudi Arabia to Ningbo in China.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"How much does it cost to ship a barrel of oil from the Middle East to China right now?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"In mid-September 2026, about $8 to $11.50 a barrel for a supertanker loading just outside the Strait of Hormuz, which is how most Middle East crude is moving, and $18.60 to $22 a barrel at the headline rate for a ship loading inside the strait. War-risk insurance comes on top. In a normal year the trip costs $1 to $2 a barrel.\"\n          }\n        },\n        {\n          \"@type\": \"Question\",\n          \"name\": \"How often is this chart updated?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Every week. The Baltic Exchange publishes its weekly tanker report on Fridays, and the chart is updated when the new rate is out.\"\n          }\n        }\n      ]\n    }\n  ]\n}"
 }

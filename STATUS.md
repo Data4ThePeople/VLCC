@@ -103,3 +103,4 @@ None.
 - 2026-12-15 Step 3 confirmed.
 - 2026-12-18 Automatic weekly update. Baltic 2026-12-18: WS 685.63, $717,338 a day. Brent weekly through 2026-12-11 (\$93.49).
 - 2026-12-18 Re-pushed the Prismic draft (doc aqhiwxEAACoAjvRa, Migration Release) after the weekly update; the chart is the live embed, which already shows Dec 18.
+- 2026-12-18 Updated date set to 2026-12-18, 2:15pm EST (updated/updated_time in POST.md). Prismic draft re-pushed (Migration Release).
