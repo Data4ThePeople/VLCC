@@ -102,3 +102,4 @@ None.
 - 2026-12-15 Step 3 drafted with the latest data: SOCIAL.md (X, Bluesky, LinkedIn) and an animated GIF (images/social/vlcc-rates-2026-12-11.gif, scripts/social_gif.py). GIF is a one-off exception to the text-only social rule, at Eric's request. Awaiting Eric's confirmation.
 - 2026-12-15 Step 3 confirmed.
 - 2026-12-18 Automatic weekly update. Baltic 2026-12-18: WS 685.63, $717,338 a day. Brent weekly through 2026-12-11 (\$93.49).
+- 2026-12-18 Re-pushed the Prismic draft (doc aqhiwxEAACoAjvRa, Migration Release) after the weekly update; the chart is the live embed, which already shows Dec 18.
