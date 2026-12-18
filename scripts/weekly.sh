@@ -83,7 +83,9 @@ line="- $(date +%F) Automatic weekly update."
 line="$line Brent weekly through ${brent%%,*} (\\\$${brent##*,}).$fearn_note"
 echo "$line" >> STATUS.md
 
+"$PY" scripts/write_latest.py || echo "latest.json not refreshed"
 git add STATUS.md data dist research posts/supertanker-rates/images/v2
+[[ -f latest.json ]] && git add latest.json
 git commit -q -m "supertanker-rates: automatic weekly update $(date +%F)" || fail "git commit"
 git push -q || fail "git push"
 echo "pushed: $line"
