@@ -3,7 +3,9 @@
 #   1. Brent weekly (EIA) and daily physical vs futures.
 #   2. Baltic TD3C row for last Friday plus Fearnleys (update.py). If the row is
 #      already there, Fearnleys is refreshed and the chart rebuilt anyway.
-#   3. If anything changed: STATUS.md log line, commit, push.
+#   3. A new Baltic row sets the post's updated date and time (Eastern) and
+#      re-pushes the Prismic draft.
+#   4. If anything changed: STATUS.md log line, commit, push.
 # Success and failure each show a macOS alert box; details are in logs/weekly.log.
 set -u
 ROOT="${0:A:h:h}"
@@ -77,14 +79,40 @@ if git diff --quiet -- data dist research; then
   echo "no changes"; exit 0
 fi
 
+# A new Baltic row moves the post's updated date and time (US Eastern) and
+# re-pushes the Prismic draft (Migration Release). Brent-only runs leave the
+# date alone. A Prismic failure is logged but does not stop the commit.
+POST=posts/supertanker-rates/POST.md
+prismic_note=""
+if [[ -n "$baltic" ]]; then
+  now_d=$(TZ=America/New_York date +%F)
+  now_t=$(TZ=America/New_York date +%H:%M:00%z | sed -E 's/([+-][0-9]{2})([0-9]{2})$/\1:\2/')
+  "$PY" - "$POST" "$now_d" "$now_t" <<'EOF' || fail "updated date in POST.md"
+import re, sys, pathlib
+p, d, t = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+s = p.read_text()
+head, sep, body = s[4:].partition("\n---\n")
+lines = [l for l in head.split("\n") if not l.startswith(("updated:", "updated_time:"))]
+i = next(n for n, l in enumerate(lines) if l.startswith("time:")) + 1
+lines[i:i] = [f"updated: {d}", f"updated_time: {t}"]
+p.write_text("---\n" + "\n".join(lines) + sep + body)
+EOF
+  ~/.claude/tools/prismic/prismic "$POST" >/dev/null || echo "POST.prismic.json not refreshed"
+  if ~/.claude/tools/prismic/prismic "$POST" --publish | grep -v '^      '; then
+    prismic_note=" Updated date $now_d $now_t; Prismic draft re-pushed (Migration Release)."
+  else
+    prismic_note=" Updated date $now_d $now_t; Prismic re-push FAILED, run the importer by hand."
+  fi
+fi
+
 brent=$(tail -1 data/brent_weekly.csv)
 line="- $(date +%F) Automatic weekly update."
 [[ -n "$baltic" ]] && line="$line Baltic ${baltic#added }."
-line="$line Brent weekly through ${brent%%,*} (\\\$${brent##*,}).$fearn_note"
+line="$line Brent weekly through ${brent%%,*} (\\\$${brent##*,}).$fearn_note$prismic_note"
 echo "$line" >> STATUS.md
 
 "$PY" scripts/write_latest.py || echo "latest.json not refreshed"
-git add STATUS.md data dist research posts/supertanker-rates/images/v2
+git add STATUS.md data dist research posts/supertanker-rates/images/v2 posts/supertanker-rates/POST.md posts/supertanker-rates/POST.prismic.json
 [[ -f latest.json ]] && git add latest.json
 git commit -q -m "supertanker-rates: automatic weekly update $(date +%F)" || fail "git commit"
 git push -q || fail "git push"
