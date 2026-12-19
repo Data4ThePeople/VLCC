@@ -106,3 +106,4 @@ None.
 - 2026-12-18 Updated date set to 2026-12-18, 2:15pm EST (updated/updated_time in POST.md). Prismic draft re-pushed (Migration Release).
 - 2026-12-18 weekly.sh now sets the post's updated date and time (US Eastern, time of the run) when a new Baltic row goes in, and re-pushes the Prismic draft (Migration Release). Brent-only runs leave the date alone.
 - 2026-12-18 Schema stays Article (with FAQ), not Dataset: the page is a Data 4 Thought essay with the chart inside it (Eric).
+- 2026-12-19 Automatic weekly update. Brent weekly through 2026-12-11 (\$93.49).
