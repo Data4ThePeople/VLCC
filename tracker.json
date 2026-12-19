@@ -4,5 +4,7 @@
   "post_url": "https://www.data4thepeople.com/p/supertanker-rates/",
   "source_file": "data/baltic_td3c_weekly.csv",
   "date_column": "date",
-  "value_column": "tce_usd_day"
+  "value_column": "tce_usd_day",
+  "value_decimals": 0,
+  "change_decimals": 0
 }

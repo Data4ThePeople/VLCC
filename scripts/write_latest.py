@@ -6,6 +6,7 @@ root. GitHub Pages then serves it, and the website's tracker card reads it.
 
   headline value = the newest row where every `complete_columns` column has a number
   change        = that value minus the same column in the row before it
+  value_decimals, change_decimals in tracker.json round them; 0 writes a whole number
   release_date, next_release = null (nothing here knows the release schedule; never guessed)
 
 Writes nothing, and exits 1, if the CSV is missing or the result fails the checks below, so the last
@@ -34,6 +35,13 @@ def num(s):
         return None
 
 
+def rnd(x: float, places):
+    """Round to `places` decimals; 0 gives a whole number (717338, not 717338.0)."""
+    if places is None:
+        return x
+    return int(round(x)) if places == 0 else round(x, places)
+
+
 def build(cfg: dict, csv_text: str) -> dict:
     rows = list(csv.DictReader(csv_text.splitlines()))
     date_col, value_col = cfg.get("date_column", "date"), cfg["value_column"]
@@ -45,9 +53,9 @@ def build(cfg: dict, csv_text: str) -> dict:
     value, before = num(cur[value_col]), num(prev[value_col])
     return {
         "name": cfg["name"],
-        "value": value,
+        "value": rnd(value, cfg.get("value_decimals")),
         "unit": cfg["unit"],
-        "change": round(value - before, cfg.get("change_decimals", 2)),
+        "change": rnd(value - before, cfg.get("change_decimals", 2)),
         "data_date": cur[date_col],
         "release_date": None,
         "next_release": None,
